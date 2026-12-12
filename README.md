@@ -1,25 +1,73 @@
-# Toocki Bangladesh
+This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-E-commerce storefront, admin dashboard and API for the Toocki Bangladesh test store.
+## Security: rendering user content
 
-## Apps
+**If you need to render user content as HTML, you cannot.** Use React's text
+rendering — `{value}` inside JSX escapes it, and that is what every screen here
+relies on.
 
-- `frontend/`: Next.js storefront
-- `admin/`: Next.js administration panel
-- `backend/`: Express API with MongoDB and a Vercel serverless entry at `api/index.ts`
+If you truly need HTML, ping the security team first — you're about to add an XSS
+sink that CI will reject.
 
-## Local development
+`npm run verify:no-html-sinks` enforces this. It fails on
+`dangerouslySetInnerHTML`, `innerHTML`, `outerHTML`, `insertAdjacentHTML`,
+`document.write`, `srcdoc` / `srcDoc`, `eval(`, `new Function(`, and the string
+forms of `setTimeout` / `setInterval` anywhere under `src/` — and on any
+`href={…}` that reads a URL-carrying value, because a stored URL may only become
+an href through `safeHref()` (`src/lib/safe-href.ts`).
 
-Install dependencies in each app directory. Copy each `.env.example` to its local env file and configure the API URL. Run the backend on port 5000, then run the frontend and admin apps on their respective development ports.
+Do not expect the CSP to catch this for you: `src/middleware.ts` ships
+`Content-Security-Policy-Report-Only` **permanently**, by decision — enforcing it
+would break every prerendered route (see the note in that file). A Report-Only
+policy reports a violation *after* the sink has run. This invariant is what stops
+the sink being written.
 
-The bundled Toocki products in `frontend/src/constants/catalog-2026.ts` and downloaded images are development previews with sample prices and stock. They are not production inventory and are not inserted into MongoDB.
+## Getting Started
 
-## Vercel deployment outline
+First, run the development server:
 
-Deploy each app as a separate Vercel project using its directory as the Root Directory:
+```bash
+npm run dev
+# or
+yarn dev
+# or
+pnpm dev
+# or
+bun dev
+```
 
-1. `backend/` for the API. Configure the backend variables from `backend/.env.example`, including your private `MONGODB_URI`, a generated `JWT_SECRET`, production CORS origins, and required service credentials.
-2. `frontend/` for the storefront. Set `NEXT_PUBLIC_API_URL` to the deployed API origin ending in `/api`.
-3. `admin/` for the admin dashboard. Set its `NEXT_PUBLIC_API_URL` to the same deployed API.
+Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-Never commit `.env` files or place backend secrets in either Next.js app. The frontend and admin API URL variables are public build-time settings. After changing them, redeploy the relevant Vercel project.
+You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+
+This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+
+## Environment
+
+Copy the template and fill in what you need:
+
+```bash
+cp .env.example .env.local
+```
+
+`.env.example` documents every variable and where it is read. None of them is
+required for `npm run dev`: with no `.env.local` the app falls back to the API on
+`http://localhost:5000` and simply offers no Google sign-in.
+
+All of them are `NEXT_PUBLIC_*`, so Next.js inlines them at build time — a
+deployed change needs a rebuild, not a restart.
+
+## Learn More
+
+To learn more about Next.js, take a look at the following resources:
+
+- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
+- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+
+You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+
+## Deploy on Vercel
+
+The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+
+Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
