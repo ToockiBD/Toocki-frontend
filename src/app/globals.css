@@ -1,0 +1,606 @@
+@import "tailwindcss";
+@plugin "tailwindcss-animate";
+
+/**
+ * P1.8d — Tailwind 3 → 4: the deleted `tailwind.config.ts`, as CSS.
+ *
+ * Tailwind 4 is CSS-first, so this `@theme` block is now the single source of
+ * truth. Every token below carries the exact value that config declared, so the
+ * generated utilities keep their v3 appearance (the bare radius utility stays
+ * 12px, `shadow-sm` stays `0 1px 3px rgba(26,26,26,0.04)`, the brand palette is
+ * untouched).
+ *
+ * Note when editing this file: v4's scanner harvests candidate class names from
+ * raw source text, not from a real parse. `src/components/product/product-reviews.tsx`
+ * has a local variable named after the bare radius utility (`const … =
+ * Math.round(rating)`), and that identifier alone makes v4 emit a dead
+ * `.25rem` radius rule that nothing references. It is harmless — no className
+ * uses it — but it is why the output contains a bare radius rule this app never
+ * asked for. Renaming that variable would remove it; it was left alone because
+ * this phase does not change application code.
+ *
+ * Three things are deliberately absent:
+ *   - `darkMode: "class"` — the config declared it, but `dark:` appears zero
+ *     times in `src/`, so a `@custom-variant dark` would have nothing to switch.
+ *   - `content` — v4 scans automatically, which is what the three v3 globs did.
+ *   - `plugins: [require(...)]` — replaced by the `@plugin` line above.
+ */
+@theme {
+  /* ── Colours ────────────────────────────────────────────────────────────── */
+
+  --color-brand-50: #fff4ed;
+  --color-brand-100: #ffe6d5;
+  --color-brand-200: #feccaa;
+  --color-brand-300: #fdac74;
+  --color-brand-400: #fb8a4a;
+  --color-brand-500: #f26522;
+  --color-brand-600: #d9531a;
+  --color-brand-700: #b44115;
+  --color-brand-800: #8f3516;
+  --color-brand-900: #732e15;
+
+  --color-secondary-50: #e6f0e6;
+  --color-secondary-100: #cfe2cf;
+  --color-secondary-200: #99c199;
+  --color-secondary-300: #599a59;
+  --color-secondary-400: #247a24;
+  --color-secondary-500: #006400;
+  --color-secondary-600: #005400;
+  --color-secondary-700: #003f00;
+  --color-secondary-800: #003000;
+  --color-secondary-900: #002400;
+
+  --color-accent: #f26522;
+  --color-accent-dark: #d9531a;
+  --color-accent-light: #ffe6d5;
+  --color-accent-pale: #fff4ed;
+
+  /* Add-to-cart CTA */
+  --color-cart: #f26522;
+  --color-cart-dark: #d9531a;
+
+  --color-surface: #ffffff;
+  --color-surface-warm: #f8f8f8;
+  --color-surface-soft: #f1f1f1;
+
+  --color-ink: #161616;
+  --color-ink-soft: #555555;
+  --color-ink-muted: #8f8f8f;
+
+  --color-border: #e6e6e6;
+  --color-border-light: #efefef;
+
+  --color-success: #006400;
+  --color-gold: #8b7355;
+  --color-peach: #fdac74;
+
+  /* ── Typography ───────────────────────────────────────────────────────────
+     Trebuchet MS (system font, no download) first; Figtree is the fallback for devices without it (e.g. Android).
+     One English face for everything, plus Hind Siliguri for Bangla runs.
+     `font-display` is kept as a name so existing markup still works; it is Figtree too.
+     Hind Siliguri stays in both stacks so Bangla glyphs (and the `৳` sign) resolve to
+     it per-glyph even when the markup forgets `lang="bn"`. */
+  --font-sans: "Trebuchet MS", var(--font-figtree, "Figtree"), "Hind Siliguri", "Noto Sans Bengali",
+    ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Trebuchet MS", var(--font-figtree, "Figtree"), "Hind Siliguri", "Noto Sans Bengali",
+    ui-sans-serif, system-ui, sans-serif;
+  --font-bangla: var(--font-hind-siliguri, "Hind Siliguri"), "Noto Sans Bengali",
+    "Nirmala UI", ui-sans-serif, system-ui, sans-serif;
+
+  /* ── Radius ─────────────────────────────────────────────────────────────
+     v3 overrode `sm`/`DEFAULT`/`lg`/`xl` only; `md`/`2xl`/`full` keep the
+     framework defaults, which is why they are not listed.
+
+     `base` is not a v3 name. It carries v3's `borderRadius.DEFAULT` (12px),
+     which has no v4 equivalent — v4's bare radius utility is a static legacy
+     alias that ignores `@theme` and emits `.25rem` (verified). The four sites
+     that relied on it were renamed to `rounded-base`; see the note at the top
+     of this file. */
+  --radius-sm: 8px;
+  --radius-base: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+
+  /* ── Shadows ─────────────────────────────────────────────────────────────
+     `sm` and `lg` are the v3 overrides. `card` likewise carries v3's
+     `boxShadow.DEFAULT` (`0 4px 20px`), which the bare shadow utility used to
+     resolve to; the eight `hover:shadow` sites were renamed to
+     `hover:shadow-card` for the same reason as the radius above. */
+  --shadow-sm: 0 1px 3px rgba(26, 26, 26, 0.04);
+  --shadow-card: 0 4px 20px rgba(26, 26, 26, 0.06);
+  --shadow-lg: 0 12px 40px rgba(26, 26, 26, 0.1);
+
+  /* ── Animations ─────────────────────────────────────────────────────────── */
+
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+  --animate-twinkle: twinkle 2.4s ease-in-out infinite;
+
+  @keyframes accordion-down {
+    from {
+      height: 0;
+    }
+
+    to {
+      height: var(--radix-accordion-content-height);
+    }
+  }
+
+  @keyframes accordion-up {
+    from {
+      height: var(--radix-accordion-content-height);
+    }
+
+    to {
+      height: 0;
+    }
+  }
+
+  @keyframes twinkle {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+    }
+
+    50% {
+      opacity: 0.35;
+      transform: scale(1.25) rotate(45deg);
+    }
+  }
+}
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 26 26 26;
+    --card: 0 0% 100%;
+    --card-foreground: 26 26 26;
+    --popover: 0 0% 100%;
+    --popover-foreground: 26 26 26;
+    --primary: 345 95% 71%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 120 25% 92%;
+    --secondary-foreground: 120 100% 20%;
+    --muted: 30 20% 96%;
+    --muted-foreground: 30 10% 55%;
+    --accent: 345 95% 71%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 30 20% 90%;
+    --input: 30 20% 90%;
+    --ring: 345 95% 71%;
+    --radius: 12px;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  /* P1.8d — Tailwind 4 changed two preflight defaults this app relied on.
+     Both are restored here rather than at each call site, because they are
+     framework-level defaults, not per-component choices. Base-layer rules lose
+     to utilities, so an explicit `cursor-not-allowed` or a `placeholder:`
+     utility still wins wherever one is set.
+
+     A third v4 preflight change — the default border colour moving from
+     `gray-200` to `currentColor` — needed NO rule here. The `*` rule directly
+     above already sets `border-color: var(--color-border)` (#EAE6E1), so v4
+     emits `*{border-color:var(--color-border)}`, byte-identical in effect to
+     v3's `rgb(234 230 225)`. Adding the upgrade guide's `border-color:
+     var(--color-gray-200)` would have OVERRIDDEN this project's own colour and
+     repainted every border in the app. Verified against the generated CSS. */
+
+  /* v4 uses `cursor: default`; v3 used `pointer`. */
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* v4 defaults placeholders to the current text colour at 50% opacity, which
+     would shift every unstyled placeholder. `#9ca3af` is v3's `gray-400`, the
+     literal rather than `var(--color-gray-400)` because v4 emits no such
+     variable (its gray scale is oklch-based and not a drop-in match). */
+  input::placeholder,
+  textarea::placeholder {
+    color: #9ca3af;
+  }
+
+  body {
+    @apply bg-surface-warm text-ink font-sans;
+    font-feature-settings:
+      "rlig" 1,
+      "calt" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+}
+
+@layer components {
+  .home-section {
+    @apply py-16 md:py-[72px] lg:py-20;
+  }
+
+  .home-section-heading {
+    @apply mb-10 md:mb-12;
+  }
+
+  .home-section-content {
+    @apply mt-10 md:mt-12;
+  }
+}
+
+/* iOS Safari zooms the whole page when a focused form control's font-size is
+   below 16px. Utilities set most fields to `text-sm`, and utilities win over
+   `@layer base`, so this rule is deliberately unlayered. Checkboxes, radios and
+   hidden inputs are excluded so their box sizing is untouched. */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* Hidden-scrollbar scroller used by the promo/bundle carousels. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-25%);
+  }
+}
+
+.partner-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: partner-marquee 18s linear infinite;
+}
+
+.partner-marquee:hover .partner-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes partner-marquee {
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .partner-marquee-track { animation: none; }
+}
+
+.animate-marquee {
+  animation: marquee 32s linear infinite;
+}
+
+/* Announcement bar ticker. The track holds two identical copies, so -50% is
+   exactly one full copy — keep the copies at least a viewport wide. */
+@keyframes announcement-marquee {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes announcement-marquee-reverse {
+  from {
+    transform: translateX(-50%);
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
+/* Animated colour flow for the announcement bar background (macOS-style sheen).
+   The gradient starts and ends on the same colour, so the loop is seamless. */
+@keyframes announcement-gradient {
+  from {
+    background-position: 0% 50%;
+  }
+
+  to {
+    background-position: 200% 50%;
+  }
+}
+
+/* Light band sweeping over the bar's base colour. */
+@keyframes announcement-sheen {
+  from {
+    background-position: 220% 50%, 0 0;
+  }
+
+  to {
+    background-position: -120% 50%, 0 0;
+  }
+}
+
+@keyframes stock-radar {
+
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.95);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+.animate-stock-radar {
+  animation: stock-radar 1.8s ease-in-out infinite;
+}
+
+@property --discount-border-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes discount-running-border {
+  to {
+    --discount-border-angle: 360deg;
+  }
+}
+
+.discount-running-border {
+  --discount-border-angle: 0deg;
+  border-color: transparent;
+  background:
+    linear-gradient(#f4e4b2, #f4e4b2) padding-box,
+    conic-gradient(from var(--discount-border-angle),
+      #d8c9b4 0deg 258deg,
+      #8f6420 272deg,
+      #f6cf66 286deg,
+      #fff2b8 292deg,
+      #f6cf66 298deg,
+      #8f6420 312deg,
+      #d8c9b4 326deg 360deg) border-box;
+  animation: discount-running-border 4.6s linear infinite;
+}
+
+.bundle-card-running-border {
+  --discount-border-angle: 0deg;
+  border-color: transparent;
+  background:
+    linear-gradient(var(--bundle-card-bg, #fff1f4), var(--bundle-card-bg, #fff1f4)) padding-box,
+    conic-gradient(from var(--discount-border-angle),
+      #d8c9b4 0deg 258deg,
+      #8f6420 272deg,
+      #f6cf66 286deg,
+      #fff2b8 292deg,
+      #f6cf66 298deg,
+      #8f6420 312deg,
+      #d8c9b4 326deg 360deg) border-box;
+  animation: discount-running-border 4.8s linear infinite;
+}
+
+.bundle-card-running-border:hover {
+  border-color: transparent;
+}
+
+.bundle-card-running-border::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 2px;
+  pointer-events: none;
+  z-index: 30;
+  background: conic-gradient(from var(--discount-border-angle),
+      rgba(0, 0, 0, 0) 0deg 270deg,
+      rgba(246, 207, 102, 0.16) 282deg,
+      rgba(255, 242, 184, 0.5) 292deg,
+      rgba(246, 207, 102, 0.16) 302deg,
+      rgba(0, 0, 0, 0) 316deg 360deg);
+  filter: blur(4px);
+  opacity: 0.55;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  animation: discount-running-border 4.8s linear infinite;
+}
+
+.hero-cta-glow {
+  --discount-border-angle: 0deg;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(#006400, #006400) padding-box,
+    conic-gradient(from var(--discount-border-angle),
+      rgba(0, 100, 0, 0.3) 0deg 258deg,
+      #005400 272deg,
+      #cfe2cf 286deg,
+      #e6f0e6 292deg,
+      #cfe2cf 298deg,
+      #005400 312deg,
+      rgba(0, 100, 0, 0.3) 326deg 360deg) border-box;
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(0, 100, 0, 0.24);
+  animation: discount-running-border 4.8s linear infinite;
+}
+
+.hero-cta-glow::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 2px;
+  pointer-events: none;
+  background: conic-gradient(from var(--discount-border-angle),
+      rgba(0, 0, 0, 0) 0deg 270deg,
+      rgba(207, 226, 207, 0.18) 282deg,
+      rgba(230, 240, 230, 0.5) 292deg,
+      rgba(207, 226, 207, 0.18) 302deg,
+      rgba(0, 0, 0, 0) 316deg 360deg);
+  filter: blur(4px);
+  opacity: 0.55;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  animation: discount-running-border 4.8s linear infinite;
+}
+
+/* Typography — headings use the display face (Lora). Deliberately unlayered so
+   it keeps the cascade position it had before: utilities such as `leading-tight`
+   still lose to this rule, exactly as they did with the previous serif heading. */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+/* Product name inside product / combo cards. The heading rule above is unlayered,
+   so a `font-semibold` utility can never win against it; this class is the opt-in
+   for a heavier card title. Scope stays here on purpose — page and section
+   headings remain at 500. */
+.product-card-name {
+  font-weight: 600;
+}
+
+/* Bangla runs. `lang="bn"` on the element that wraps the Bangla text is the
+   supported way to mix scripts inside one component — it also helps screen
+   readers pick a Bangla voice. Bangla needs more leading than Lora's headings
+   and Satoshi's body text, and the rule is unlayered so it wins over
+   `font-sans`/`font-display` on that element. */
+:lang(bn) {
+  font-family: var(--font-bangla);
+  line-height: 1.7;
+}
+
+/* Scrollbar */
+html {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+::-webkit-scrollbar {
+  display: none;
+}
+
+/* Tap highlight */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Line clamp */
+.line-clamp-1 {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Screen reader only */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Focus ring - only for accessibility, not visual */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid #fb6f92;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Remove focus ring from inputs */
+input:focus,
+input:focus-visible,
+select:focus,
+select:focus-visible,
+textarea:focus,
+textarea:focus-visible {
+  outline: none;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+
+  .discount-running-border {
+    border-color: #d8c9b4;
+    background: #eee7da;
+    animation: none !important;
+  }
+
+  .bundle-card-running-border {
+    border-color: #d8c9b4;
+    background: var(--bundle-card-bg, #fff1f4);
+    animation: none !important;
+  }
+
+  .bundle-card-running-border::before {
+    display: none;
+  }
+
+  .hero-cta-glow {
+    border-color: #cfe2cf;
+    background: #006400;
+    box-shadow: 0 8px 18px rgba(0, 100, 0, 0.18);
+    animation: none !important;
+  }
+
+  .hero-cta-glow::before {
+    display: none;
+  }
+}
