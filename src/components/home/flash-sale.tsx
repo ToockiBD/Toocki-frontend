@@ -53,28 +53,44 @@ function Timer({ left }: { left: number }) {
   );
 }
 
+/**
+ * Large promotional card. Copy and image sit in their own grid columns so the
+ * product is never clipped or covered by the text, on mobile or desktop.
+ */
 function DealOfTheDay({ product }: { product: Product }) {
   const name = productShortName(product);
+  const saved = savingsOf(product);
   return (
-    <Link href={productPath(product)} className="relative flex min-h-[300px] flex-col justify-between overflow-hidden rounded-md bg-[#fdecec] p-5 no-underline lg:min-h-0">
-      <div className="relative z-10 max-w-[60%]">
-        <span className="inline-flex items-center gap-1 rounded bg-accent px-2 py-1 text-[11px] font-bold uppercase tracking-wide text-white">
+    <Link
+      href={productPath(product)}
+      className="grid min-h-[330px] grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-stretch gap-2 overflow-hidden rounded-md bg-[#fdecec] p-5 no-underline sm:min-h-[360px] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]"
+    >
+      <div className="flex min-w-0 flex-col">
+        <span className="inline-flex w-fit items-center gap-1 rounded bg-accent px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-white sm:text-[11px]">
           <Zap className="h-3 w-3" aria-hidden="true" /> Deal of the day
         </span>
-        {savingsOf(product) > 0 ? <p className="mt-3 text-sm font-bold text-accent">Save {formatPrice(savingsOf(product))}</p> : null}
-        <p className="mt-1 line-clamp-3 text-xl font-bold leading-snug text-ink">{name}</p>
-        <p className="mt-3 flex items-baseline gap-2">
-          <span className="text-2xl font-bold text-accent">{formatPrice(product.price)}</span>
-          {savingsOf(product) > 0 ? <span className="text-sm text-ink-muted line-through">{formatPrice(product.compareAtPrice as number)}</span> : null}
+        {saved > 0 ? (
+          <p className="mt-3 text-xs font-bold text-accent sm:text-sm">Save {formatPrice(saved)} Today!</p>
+        ) : null}
+        <p className="mt-1 line-clamp-3 text-lg font-bold leading-snug text-ink sm:text-xl">{name}</p>
+        <p className="mt-3 flex flex-wrap items-baseline gap-2">
+          <span className="text-xl font-bold text-accent sm:text-2xl">{formatPrice(product.price)}</span>
+          {saved > 0 ? (
+            <span className="text-xs text-ink-muted line-through sm:text-sm">
+              {formatPrice(product.compareAtPrice as number)}
+            </span>
+          ) : null}
         </p>
+        <span className="mt-auto inline-flex w-fit items-center rounded-md bg-accent px-4 py-2 text-xs font-bold uppercase tracking-wide text-white sm:px-5 sm:py-2.5 sm:text-sm">
+          Shop now &rarr;
+        </span>
       </div>
-      <span className="relative z-10 mt-4 inline-flex w-fit items-center rounded-md bg-accent px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-white">Shop now &rarr;</span>
-      <div className="absolute -right-6 bottom-2 h-[62%] w-[58%]">
+      <div className="relative min-h-[200px] min-w-0">
         <ProductImage
           src={firstRenderableImageSrc(product.images?.[0])}
           alt={name}
           fill
-          sizes="240px"
+          sizes="(max-width: 640px) 160px, 240px"
           className="object-contain"
           fallbackId={product.id}
           deliveryPreset="productCard"
@@ -85,8 +101,9 @@ function DealOfTheDay({ product }: { product: Product }) {
 }
 
 /**
- * The homepage sale row and Deal of the Day. What shows, and when, comes from the admin's
- * Flash Sale page; with no choices made it falls back to every product that has a sale price.
+ * The homepage sale row, Deal of the Day and Trending Products. What shows, and
+ * when, comes from the admin's Flash Sale page; with no choices made it falls
+ * back to every product that has a sale price.
  */
 export function FlashSale() {
   const { settings: saved, ready } = useFlashSale();
@@ -115,9 +132,10 @@ export function FlashSale() {
 
   if (deals.length === 0) return null;
 
-  const picked = settings.dealProductId ? all.find((product) => product.id === settings.dealProductId) : undefined;
   const inStock = deals.filter((product) => product.stock > 0 || product.availabilityMode === "pre_order");
+  const picked = settings.dealProductId ? all.find((product) => product.id === settings.dealProductId) : undefined;
   const dealOfTheDay = picked ?? [...inStock].sort((a, b) => savingsOf(b) - savingsOf(a))[0];
+  const trending = inStock.length > 0 ? inStock : deals;
 
   return (
     <section className="mx-auto max-w-[1440px] px-4 py-8 lg:px-12 lg:py-10" aria-label={settings.title}>
@@ -125,12 +143,20 @@ export function FlashSale() {
         <h2 className="font-sans text-[28px] font-semibold! leading-tight lg:text-4xl">{settings.title}</h2>
         {endsAt !== null ? <Timer left={endsAt - now} /> : null}
       </div>
-      <div className="grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
+
+      <Carousel href="/shop?tab=deals">
+        {deals.map((product) => (
+          <HomeCard key={`flash-${product.id}`} product={product} />
+        ))}
+      </Carousel>
+
+      <div className="mt-8 grid gap-5 lg:grid-cols-[minmax(300px,0.9fr)_minmax(0,1.7fr)]">
         {dealOfTheDay ? <DealOfTheDay product={dealOfTheDay} /> : null}
-        <div className={dealOfTheDay ? "min-w-0" : "min-w-0 lg:col-span-2"}>
-          <Carousel href="/shop">
-            {deals.map((product) => (
-              <HomeCard key={product.id} product={product} />
+        <div className="min-w-0">
+          <h2 className="mb-5 text-2xl font-semibold leading-tight lg:text-[28px]">Trending Products</h2>
+          <Carousel href="/shop?tab=new">
+            {trending.map((product) => (
+              <HomeCard key={`trending-${product.id}`} product={product} />
             ))}
           </Carousel>
         </div>

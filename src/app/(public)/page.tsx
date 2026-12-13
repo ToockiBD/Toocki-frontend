@@ -35,8 +35,8 @@ export default function HomePage() {
       <HeroSection />
       <PlatformStrip />
       <CategoryTiles />
-      <TopPicks />
       <FlashSale />
+      <TopPicks />
       <ProductRow title="Shop New Arrivals" filters={{ tab: "new", limit: "10" }} href="/shop?tab=new" />
       <TrustStrip />
       <CollectionTabs />
