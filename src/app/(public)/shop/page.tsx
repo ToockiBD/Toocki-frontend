@@ -3,8 +3,7 @@
 import { useEffect, Suspense, useCallback, useMemo } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { ChevronDown, Filter, X } from "lucide-react";
-import { HomeCard, PlaceholderCard } from "@/components/home/home-card";
-import { sampleHref } from "@/lib/sample-product";
+import { HomeCard } from "@/components/home/home-card";
 import { ProductListingLayout } from "@/components/product/product-listing-layout";
 import { CategoryCircles } from "@/components/shop/category-circles";
 import { CollectionBanner } from "@/components/shop/collection-banner";
@@ -334,19 +333,9 @@ function ShopContent() {
 
   const activeFilterCount = activeFilterChips.length;
 
-  // Until there are real products, labelled samples stand in. They are a design
-  // aid: a live store never shows them. Samples have no price or stock, so those
-  // filters match none.
-  const useSamples = process.env.NODE_ENV !== "production" && !isLoading && products.length === 0;
   const chosen = TOOCKI_CATEGORIES.find((category) => category.slug === selectedCategory);
   const searchLabel = searchQuery.trim();
-  const samples =
-    !useSamples || activeFilterCount > 0
-      ? []
-      : (chosen ? Array.from({ length: 4 }, () => chosen) : selectedCategory ? [] : [...TOOCKI_CATEGORIES]).filter(
-          (category) => category.single.toLowerCase().includes(searchLabel.toLowerCase()),
-        );
-  const shownCount = useSamples ? samples.length : totalProducts;
+  const shownCount = totalProducts;
   const currentPageLabel = Math.max(1, currentPage);
 
   const collection = COLLECTIONS[selectedCategory ?? "all"] ?? COLLECTIONS.all;
@@ -379,7 +368,7 @@ function ShopContent() {
         />
       }
       filterCount={activeFilterCount}
-      countLabel={isLoading ? "Loading products" : `Showing ${shownCount} ${useSamples ? "Sample " : ""}Product${shownCount !== 1 ? "s" : ""}`}
+      countLabel={isLoading ? "Loading products" : `Showing ${shownCount} Product${shownCount !== 1 ? "s" : ""}`}
       sort={
         <label className="flex items-center text-sm text-ink">
           Sort By:
@@ -412,12 +401,6 @@ function ShopContent() {
             <Skeleton key={index} className="aspect-[3/4] w-full rounded-sm bg-ink/[0.04]" />
           ))}
         </div>
-      ) : samples.length > 0 ? (
-        <div className={GRID_CLASSES}>
-          {samples.map((category, index) => (
-            <PlaceholderCard key={`${category.slug}-${index}`} art={category.art} label={category.single} className={CARD_CLASSES} href={sampleHref(category.slug)} />
-          ))}
-        </div>
       ) : products.length > 0 ? (
         <>
           <div className={GRID_CLASSES}>
@@ -443,11 +426,11 @@ function ShopContent() {
       ) : (
         <div className="flex flex-col items-center rounded-sm bg-white px-4 py-16 text-center">
           <Filter className="mb-4 h-7 w-7 text-ink/20" />
-          <h2 className="text-lg font-semibold text-ink">{isError && !useSamples ? "Unable to load products" : "No products found"}</h2>
+          <h2 className="text-lg font-semibold text-ink">{isError ? "Unable to load products" : "No products found"}</h2>
           <p className="mt-1 max-w-sm text-sm text-ink/50">
-            {isError && !useSamples ? "Please try again in a moment." : "Try another category or clear the filters."}
+            {isError ? "Please try again in a moment." : "Try another category or clear the filters."}
           </p>
-          {isError && !useSamples ? (
+          {isError ? (
             <button type="button" onClick={() => void refetch()} className="mt-5 rounded-full bg-accent px-6 py-2.5 text-sm font-medium text-white">
               Retry
             </button>
