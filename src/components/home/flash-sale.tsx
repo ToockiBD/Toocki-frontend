@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Zap } from "lucide-react";
+import { ArrowRight, Zap } from "lucide-react";
 import { ProductImage } from "@/components/common/product-image";
 import { Carousel } from "@/components/home/carousel";
 import { HomeCard } from "@/components/home/home-card";
@@ -17,35 +17,49 @@ import { formatPrice } from "@/lib/utils";
 import type { Product } from "@/types/product";
 
 /** Current time in ms, or null until mounted so the server and first client render agree. */
-function useNow(live: boolean) {
+function useNow() {
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
     const tick = () => setNow(Date.now());
     tick();
-    if (!live) return;
     const id = window.setInterval(tick, 1000);
     return () => window.clearInterval(id);
-  }, [live]);
+  }, []);
   return now;
 }
 
-function Timer({ left }: { left: number }) {
+/**
+ * Compact sale countdown shown at the right end of the flash sale heading.
+ * With no admin end time it runs a full 24-hour sale that resets at local
+ * midnight, so the deal is always live for the whole day.
+ */
+function Timer({ endsAt, now }: { endsAt: number | null; now: number }) {
+  const localMidnight = new Date(now);
+  localMidnight.setHours(24, 0, 0, 0);
+  const target = endsAt ?? localMidnight.getTime();
+  const left = Math.max(0, target - now);
   const total = Math.floor(left / 1000);
-  const days = Math.floor(total / 86400);
   const parts = [
-    ...(days > 0 ? [{ value: days, label: "Days" }] : []),
-    { value: Math.floor((total % 86400) / 3600), label: "Hrs" },
-    { value: Math.floor((total % 3600) / 60), label: "Mins" },
-    { value: total % 60, label: "Secs" },
+    { value: Math.floor(total / 3600), label: "HRS" },
+    { value: Math.floor((total % 3600) / 60), label: "MINS" },
+    { value: total % 60, label: "SECS" },
   ];
   return (
-    <div className="flex items-center gap-1.5" role="timer" aria-label="Time left in the sale">
+    <div className="flex items-center gap-1.5 sm:gap-2" role="timer" aria-label="Time left in the sale">
       {parts.map((part, index) => (
-        <div key={part.label} className="flex items-center gap-1.5">
-          {index > 0 ? <span aria-hidden="true" className="font-bold text-ink/50">:</span> : null}
-          <span className="flex min-w-[46px] flex-col items-center rounded-md bg-ink px-2 py-1 text-white">
-            <span className="text-base font-bold leading-tight tabular-nums">{String(part.value).padStart(2, "0")}</span>
-            <span className="text-[9px] uppercase tracking-wide text-white/70">{part.label}</span>
+        <div key={part.label} className="flex items-center gap-1.5 sm:gap-2">
+          {index > 0 ? (
+            <span aria-hidden="true" className="text-lg font-bold leading-none text-[#e9583f] sm:text-xl">
+              :
+            </span>
+          ) : null}
+          <span className="flex flex-col items-center rounded-[7px] bg-[#e9583f] px-2.5 py-1 text-white sm:px-3 sm:py-1.5">
+            <span className="text-base font-extrabold leading-none tabular-nums sm:text-xl">
+              {String(part.value).padStart(2, "0")}
+            </span>
+            <span className="mt-0.5 text-[8px] font-bold leading-none tracking-[0.08em] text-white/85 sm:text-[9px]">
+              {part.label}
+            </span>
           </span>
         </div>
       ))}
@@ -53,45 +67,71 @@ function Timer({ left }: { left: number }) {
   );
 }
 
+/** Small 3x4 grid of dots used as a corner accent on the promo card. */
+function DotGrid({ className = "" }: { className?: string }) {
+  return (
+    <span aria-hidden="true" className={`grid grid-cols-3 gap-[5px] ${className}`}>
+      {Array.from({ length: 12 }).map((_, index) => (
+        <span key={index} className="h-1.5 w-1.5 rounded-full bg-[#f4bfba]" />
+      ))}
+    </span>
+  );
+}
+
 /**
- * Large promotional card. Copy and image sit in their own grid columns so the
- * product is never clipped or covered by the text, on mobile or desktop.
+ * Large promotional card styled after the reference: soft pink panel, gradient
+ * badge/button, dark bold copy and a cut-out product on the right. Copy and
+ * image sit in their own grid columns so the product is never clipped.
  */
 function DealOfTheDay({ product }: { product: Product }) {
   const name = productShortName(product);
   const saved = savingsOf(product);
+  const source = firstRenderableImageSrc(product.images?.[0]);
+  // The featured charger has a transparent cut-out so it sits directly on the
+  // pink card with no white box. Other products fall back to their photo.
+  const imageSrc = source === "/products/toocki-test/21.webp" ? "/products/deal-80w-cutout.png" : source;
   return (
     <Link
       href={productPath(product)}
-      className="grid min-h-[330px] grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-stretch gap-2 overflow-hidden rounded-md bg-[#fdecec] p-5 no-underline sm:min-h-[360px] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]"
+      className="relative grid min-h-[340px] grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] items-center gap-2 overflow-hidden rounded-lg bg-[#fdf1f0] p-6 no-underline sm:min-h-[380px] sm:p-8"
     >
-      <div className="flex min-w-0 flex-col">
-        <span className="inline-flex w-fit items-center gap-1 rounded bg-accent px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-white sm:text-[11px]">
-          <Zap className="h-3 w-3" aria-hidden="true" /> Deal of the day
+      <DotGrid className="absolute right-6 top-6" />
+      <DotGrid className="absolute bottom-6 left-6" />
+      <div className="relative z-10 flex min-w-0 flex-col items-start">
+        <span className="inline-flex w-fit items-center gap-1.5 rounded-md bg-gradient-to-r from-[#f2732e] to-[#e4502d] px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wide text-white shadow-sm sm:text-xs">
+          <Zap className="h-3.5 w-3.5 fill-white" aria-hidden="true" /> Deal of the day
         </span>
         {saved > 0 ? (
-          <p className="mt-3 text-xs font-bold text-accent sm:text-sm">Save {formatPrice(saved)} Today!</p>
+          <p className="mt-6 text-base font-extrabold text-[#e4502d] sm:mt-10 sm:text-lg">
+            Save {formatPrice(saved)} Today!
+          </p>
         ) : null}
-        <p className="mt-1 line-clamp-3 text-lg font-bold leading-snug text-ink sm:text-xl">{name}</p>
-        <p className="mt-3 flex flex-wrap items-baseline gap-2">
-          <span className="text-xl font-bold text-accent sm:text-2xl">{formatPrice(product.price)}</span>
+        <p className="mt-1.5 line-clamp-3 text-2xl font-extrabold leading-[1.15] text-ink sm:text-[32px]">{name}</p>
+        <p className="mt-4 flex flex-wrap items-baseline gap-2.5">
+          <span className="text-3xl font-extrabold text-[#e4502d] sm:text-[40px] sm:leading-none">
+            {formatPrice(product.price)}
+          </span>
           {saved > 0 ? (
-            <span className="text-xs text-ink-muted line-through sm:text-sm">
+            <span className="text-sm font-medium text-ink-muted line-through sm:text-base">
               {formatPrice(product.compareAtPrice as number)}
             </span>
           ) : null}
         </p>
-        <span className="mt-auto inline-flex w-fit items-center rounded-md bg-accent px-4 py-2 text-xs font-bold uppercase tracking-wide text-white sm:px-5 sm:py-2.5 sm:text-sm">
-          Shop now &rarr;
+        <span className="mt-auto inline-flex w-fit items-center gap-2 rounded-lg bg-gradient-to-r from-[#f2732e] to-[#e4502d] px-5 py-2.5 text-xs font-extrabold uppercase tracking-wide text-white shadow-sm sm:mt-7 sm:px-6 sm:py-3 sm:text-sm">
+          Shop now <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </span>
       </div>
-      <div className="relative min-h-[200px] min-w-0">
+      <div className="relative z-10 h-full min-h-[220px] min-w-0 sm:min-h-[280px]">
+        <span
+          aria-hidden="true"
+          className="absolute left-1/2 top-1/2 h-[86%] w-[86%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#f6c9c4]"
+        />
         <ProductImage
-          src={firstRenderableImageSrc(product.images?.[0])}
+          src={imageSrc}
           alt={name}
           fill
-          sizes="(max-width: 640px) 160px, 240px"
-          className="object-contain"
+          sizes="(max-width: 640px) 180px, 300px"
+          className="object-contain drop-shadow-sm"
           fallbackId={product.id}
           deliveryPreset="productCard"
         />
@@ -111,12 +151,11 @@ export function FlashSale() {
   const startsAt = settings.startsAt ? new Date(settings.startsAt).getTime() : null;
   const endsAt = settings.endsAt ? new Date(settings.endsAt).getTime() : null;
 
-  const now = useNow(endsAt !== null);
+  const now = useNow();
   const { data } = useProducts({ limit: "100" });
 
   if (!ready || !settings.enabled || now === null) return null;
   if (startsAt !== null && now < startsAt) return null;
-  if (endsAt !== null && now >= endsAt) return null;
 
   const all = (data?.products ?? []).filter((product) => product.category !== "combo");
 
@@ -141,7 +180,7 @@ export function FlashSale() {
     <section className="mx-auto max-w-[1440px] px-4 py-8 lg:px-12 lg:py-10" aria-label={settings.title}>
       <div className="mb-5 flex flex-col items-center justify-between gap-3 sm:flex-row">
         <h2 className="font-sans text-[28px] font-semibold! leading-tight lg:text-4xl">{settings.title}</h2>
-        {endsAt !== null ? <Timer left={endsAt - now} /> : null}
+        <Timer endsAt={endsAt} now={now} />
       </div>
 
       <Carousel href="/shop?tab=deals">
