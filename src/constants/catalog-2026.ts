@@ -1,7 +1,7 @@
 import type { Product } from "@/types/product";
 
 /** Local-only Toocki test catalog. Sample BDT prices and stock are not retail data. */
-export const CATALOG_2026_PRODUCTS: Product[] = [
+const RAW_CATALOG_2026_PRODUCTS: Product[] = [
   {
     id: "toocki-test-01", slug: "toocki-2-in-1-usb-c-cable-with-apple-watch-wireless-charger-100w-fast-charging-data-cord-1-2m-braided-black", name: "Toocki 2-in-1 USB-C Cable with Apple Watch Wireless Charger, 100W Fast Charging Data Cord 1.2m Braided Black", shortName: "2-in-1 USB-C Cable with Apple Watch Wireless Charger, 100W",
     brand: "Toocki", brandSlug: "toocki", category: "cables",
@@ -235,3 +235,14 @@ export const CATALOG_2026_PRODUCTS: Product[] = [
     createdAt: "2026-12-12T00:00:00.000Z",
   }
 ];
+
+/**
+ * Match the API's discounted shape when the local API is unavailable: the
+ * stored price becomes the struck-through main price (`compareAtPrice`) and
+ * the customer pays a ~28% lower sale price. Dev-only preview data.
+ */
+export const CATALOG_2026_PRODUCTS: Product[] = RAW_CATALOG_2026_PRODUCTS.map((product) => ({
+  ...product,
+  compareAtPrice: product.price,
+  price: Math.round((product.price * 0.72) / 10) * 10,
+}));

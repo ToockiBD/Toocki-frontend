@@ -38,7 +38,6 @@ export default function HomePage() {
       <TopPicks />
       <FlashSale />
       <ProductRow title="Shop New Arrivals" filters={{ tab: "new", limit: "10" }} href="/shop?tab=new" />
-      <ProductRow title="Best Selling Power Banks" filters={{ category: "power-banks", limit: "10" }} href="/shop?category=power-banks" />
       <TrustStrip />
       <CollectionTabs />
       <FeatureBanners />

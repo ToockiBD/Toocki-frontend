@@ -64,28 +64,3 @@ export function HomeCard({ product, className }: { product: Product; className?:
     </Link>
   );
 }
-
-/** Stand-in while there are no products, with no price or rating. */
-export function PlaceholderCard({ art, label, className, href }: { art: string; label: string; className?: string; href?: string }) {
-  const card = (
-    <>
-      <div className={imageClass}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`/art/${art}.svg`} alt="" className="h-full w-full object-contain p-5" />
-        <span className="absolute left-2 top-2 rounded bg-ink px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">Sample</span>
-      </div>
-      <div className="px-1.5 pb-2 pt-3">
-        <p className="truncate text-base font-semibold text-ink">{label}</p>
-        <p className="mt-1 min-h-9 text-[13px] leading-[18px] text-ink-soft">Product details coming soon</p>
-        <p className="mt-2 text-sm font-bold text-accent">Price coming soon</p>
-      </div>
-    </>
-  );
-
-  // `href` is only given in development, to open the sample product page.
-  return href ? (
-    <Link href={href} className={cn(cardClass, "block no-underline", className)}>{card}</Link>
-  ) : (
-    <div className={cn(cardClass, className)}>{card}</div>
-  );
-}
