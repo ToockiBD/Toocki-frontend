@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { HomeCard } from "@/components/home/home-card";
+import { ViewAllLink } from "@/components/home/view-all-link";
 import { useCategoryBanners } from "@/hooks/use-category-banners";
 import { useProducts } from "@/hooks/use-products";
 import { categoryHref } from "@/constants/toocki";
@@ -58,17 +58,12 @@ export function CategoryShowcase() {
         <section key={block.slug} className="mx-auto max-w-[1440px] px-4 py-6 lg:px-12 lg:py-8" aria-label={block.title}>
           <CategoryBannerImage banner={bySlug[block.slug]} title={block.title} />
 
-          <div className="mb-4 mt-6 flex items-end justify-between gap-4">
+          <div className="mb-4 mt-6 flex items-center justify-between gap-4">
             <h2 className="font-sans text-2xl font-semibold leading-tight text-ink lg:text-[28px]">{block.title}</h2>
-            <Link
-              href={categoryHref(block.slug)}
-              className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-ink no-underline hover:text-accent"
-            >
-              View All <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+            <ViewAllLink href={categoryHref(block.slug)} />
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3 lg:grid-cols-6 lg:gap-4">
             {block.items.map((product: Product) => (
               <HomeCard key={product.id} product={product} className="w-full" />
             ))}
