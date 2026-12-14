@@ -58,14 +58,21 @@ function PickCard({ pick }: { pick: TopPick }) {
   );
 }
 
+/** The pick cards only, so another section can place them in its own layout. */
+export function TopPicksGrid() {
+  return (
+    <div className="flex snap-x gap-3 overflow-x-auto [scrollbar-width:none] lg:grid lg:grid-cols-4 lg:gap-4">
+      {TOP_PICKS.map((pick) => (
+        <PickCard key={pick.headline} pick={pick} />
+      ))}
+    </div>
+  );
+}
+
 export function TopPicks() {
   return (
     <Section title="Toocki's Top Picks">
-      <div className="flex snap-x gap-3 overflow-x-auto [scrollbar-width:none] lg:grid lg:grid-cols-4 lg:gap-4">
-        {TOP_PICKS.map((pick) => (
-          <PickCard key={pick.headline} pick={pick} />
-        ))}
-      </div>
+      <TopPicksGrid />
     </Section>
   );
 }

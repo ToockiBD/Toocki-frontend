@@ -51,8 +51,7 @@ export function HomeCard({ product, className }: { product: Product; className?:
         ) : null}
       </div>
       <div className="px-1.5 pb-2 pt-3">
-        <p className="line-clamp-2 min-h-[2.75rem] text-base font-bold leading-snug text-ink sm:text-[17px]">{name}</p>
-        <p className="mt-1 line-clamp-2 min-h-9 text-[13px] leading-[18px] text-ink-soft">{product.description}</p>
+        <p className="line-clamp-2 min-h-[2.75rem] text-base font-extrabold leading-snug text-ink sm:text-[17px]">{name}</p>
         <p className="mt-2 flex flex-wrap items-baseline gap-x-2">
           <span className="text-lg font-bold text-accent">{formatPrice(product.price)}</span>
           {hasDiscount ? (
