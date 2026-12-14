@@ -24,5 +24,7 @@ export type SocialLink = {
   icon: SocialIconName;
 };
 
-// TODO: add Toocki Bangladesh social pages.
-export const SOCIAL_LINKS: readonly SocialLink[] = [];
+export const SOCIAL_LINKS: readonly SocialLink[] = [
+  { name: "Facebook", href: "https://www.facebook.com/share/1HUHZXPHVX", icon: "facebook" },
+  { name: "Instagram", href: "https://www.instagram.com/toocki.bd", icon: "instagram" },
+];
