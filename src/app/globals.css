@@ -75,14 +75,13 @@
   --color-peach: #fdac74;
 
   /* ── Typography ───────────────────────────────────────────────────────────
-     Trebuchet MS (system font, no download) first; Figtree is the fallback for devices without it (e.g. Android).
-     One English face for everything, plus Hind Siliguri for Bangla runs.
-     `font-display` is kept as a name so existing markup still works; it is Figtree too.
-     Hind Siliguri stays in both stacks so Bangla glyphs (and the `৳` sign) resolve to
-     it per-glyph even when the markup forgets `lang="bn"`. */
-  --font-sans: "Trebuchet MS", var(--font-figtree, "Figtree"), "Hind Siliguri", "Noto Sans Bengali",
+     Inter for all English text (headings, body, buttons, prices). Hind Siliguri
+     stays in both stacks so Bangla glyphs (and the `৳` sign) resolve to it
+     per-glyph even when the markup forgets `lang="bn"`.
+     `font-display` is kept as a name so existing markup still works; it is Inter too. */
+  --font-sans: var(--font-inter, "Inter"), "Hind Siliguri", "Noto Sans Bengali",
     ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Trebuchet MS", var(--font-figtree, "Figtree"), "Hind Siliguri", "Noto Sans Bengali",
+  --font-display: var(--font-inter, "Inter"), "Hind Siliguri", "Noto Sans Bengali",
     ui-sans-serif, system-ui, sans-serif;
   --font-bangla: var(--font-hind-siliguri, "Hind Siliguri"), "Noto Sans Bengali",
     "Nirmala UI", ui-sans-serif, system-ui, sans-serif;

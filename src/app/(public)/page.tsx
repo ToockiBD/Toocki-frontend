@@ -3,7 +3,7 @@ import { HeroSection } from "@/components/common/hero-section";
 import { BlogRow } from "@/components/home/blog-row";
 import { CategoryShowcase } from "@/components/home/category-showcase";
 import { CategoryTiles } from "@/components/home/category-tiles";
-import { FlashSale } from "@/components/home/flash-sale";
+import { ExclusiveOffers } from "@/components/home/exclusive-offers";
 import { PlatformStrip } from "@/components/home/platform-strip";
 import { TopPicks } from "@/components/home/top-picks";
 import { TrustStrip } from "@/components/home/trust-strip";
@@ -32,7 +32,7 @@ export default function HomePage() {
       <HeroSection />
       <PlatformStrip />
       <CategoryTiles />
-      <FlashSale />
+      <ExclusiveOffers />
       <TopPicks />
       <CategoryShowcase />
       <TrustStrip />
