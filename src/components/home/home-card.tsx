@@ -16,7 +16,7 @@ import type { Product } from "@/types/product";
  * 3-across phone grid and in a wide carousel.
  */
 const cardClass =
-  "@container block w-[185px] shrink-0 snap-start overflow-hidden rounded-[12px] border border-ink/10 bg-white no-underline sm:w-[236px]";
+  "@container block w-[185px] shrink-0 snap-start overflow-hidden rounded-[12px] border border-[#e9e9e9] bg-white no-underline sm:w-[236px]";
 
 export function HomeCard({ product, className }: { product: Product; className?: string }) {
   const name = productShortName(product);
@@ -31,13 +31,13 @@ export function HomeCard({ product, className }: { product: Product; className?:
 
   return (
     <Link href={productPath(product)} className={cn(cardClass, className)}>
-      <div className="relative aspect-square bg-[#f1f1f1]">
+      <div className="relative aspect-square bg-white">
         <ProductImage
           src={firstRenderableImageSrc(product.images?.[0])}
           alt={name}
           fill
           sizes="236px"
-          className="object-contain p-1.5"
+          className="object-cover"
           fallbackId={product.id}
           deliveryPreset="productCard"
         />
@@ -72,17 +72,21 @@ export function HomeCard({ product, className }: { product: Product; className?:
           {name}
         </p>
         <div className="my-1.5 border-t border-dotted border-ink/25 @min-[160px]:my-2.5" />
-        <p className="text-sm font-extrabold text-ink @min-[160px]:text-xl">{formatPrice(product.price)}</p>
-        {hasDiscount ? (
-          <p className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5 @min-[160px]:gap-x-2">
-            <span className="text-[10px] text-ink-muted line-through @min-[160px]:text-sm">
+        <p className="flex flex-nowrap items-center gap-1.5 whitespace-nowrap @min-[200px]:gap-2">
+          <span className="shrink-0 text-sm font-extrabold text-ink @min-[160px]:text-base @min-[200px]:text-xl">
+            {formatPrice(product.price)}
+          </span>
+          {hasDiscount ? (
+            <span className="shrink-0 text-[10px] text-ink-muted line-through @min-[160px]:text-[11px] @min-[200px]:text-sm">
               {formatPrice(product.compareAtPrice as number)}
             </span>
-            {percentOff >= 5 ? (
-              <span className="text-[10px] font-bold text-[#2f9e6b] @min-[160px]:text-sm">{percentOff}% off</span>
-            ) : null}
-          </p>
-        ) : null}
+          ) : null}
+          {percentOff >= 5 ? (
+            <span className="ml-auto shrink-0 rounded-full bg-[#e3f6ec] px-1.5 py-px text-[9px] font-bold text-[#1f8a57] @min-[160px]:text-[11px] @min-[200px]:px-2 @min-[200px]:py-0.5 @min-[200px]:text-xs">
+              {percentOff}%<span className="hidden @min-[200px]:inline"> off</span>
+            </span>
+          ) : null}
+        </p>
         {fewLeft ? <p className="mt-1 text-[10px] font-medium text-[#b45309] @min-[160px]:text-xs">Only {product.stock} left</p> : null}
       </div>
     </Link>
