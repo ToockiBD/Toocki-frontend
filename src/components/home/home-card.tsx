@@ -7,8 +7,16 @@ import { firstRenderableImageSrc } from "@/lib/safe-image-src";
 import { cn, formatPrice } from "@/lib/utils";
 import type { Product } from "@/types/product";
 
-const cardClass = "w-[185px] shrink-0 snap-start rounded-md bg-white p-1.5 sm:w-[236px]";
-const imageClass = "relative aspect-square overflow-hidden rounded-md bg-[#f5f7f9]";
+/**
+ * The one product card used across the homepage. Layout follows the reference:
+ * photo with a black badge, a yellow strip under it (savings on the left, rating
+ * on the right), then the name, a dotted line, the price and the discount.
+ *
+ * Text sizes use container queries, so the same card reads well both in a narrow
+ * 3-across phone grid and in a wide carousel.
+ */
+const cardClass =
+  "@container block w-[185px] shrink-0 snap-start overflow-hidden rounded-[12px] border border-ink/10 bg-white no-underline sm:w-[236px]";
 
 export function HomeCard({ product, className }: { product: Product; className?: string }) {
   const name = productShortName(product);
@@ -18,48 +26,64 @@ export function HomeCard({ product, className }: { product: Product; className?:
   const preOrder = product.availabilityMode === "pre_order";
   const soldOut = !preOrder && product.stock <= 0;
   const fewLeft = !preOrder && product.stock > 0 && product.stock <= 5;
+  const badge = preOrder ? "Pre-order" : product.isBestSeller ? "Bestseller" : product.tag === "new" || product.isNew ? "New" : null;
+  const showStrip = saved > 0 || product.rating > 0;
 
   return (
-    <Link href={productPath(product)} className={cn(cardClass, "block no-underline", className)}>
-      {/* Savings sit in normal flow above the image so the photo is never covered. */}
-      {saved > 0 ? (
-        <span className="mb-1.5 block rounded-t-md bg-ink py-1 text-center text-xs font-semibold text-white">
-          Save <span className="text-[#ffd84d]">{formatPrice(saved)}</span>
-        </span>
-      ) : null}
-      <div className={imageClass}>
+    <Link href={productPath(product)} className={cn(cardClass, className)}>
+      <div className="relative aspect-square bg-[#f1f1f1]">
         <ProductImage
           src={firstRenderableImageSrc(product.images?.[0])}
           alt={name}
           fill
           sizes="236px"
-          className="object-contain"
+          className="object-contain p-1.5"
           fallbackId={product.id}
           deliveryPreset="productCard"
         />
+        {badge ? (
+          <span className="absolute left-0 top-1.5 rounded-r bg-black px-1.5 py-0.5 text-[9px] font-semibold text-white @min-[160px]:px-2 @min-[160px]:text-[11px]">
+            {badge}
+          </span>
+        ) : null}
         {soldOut ? (
-          <span className="absolute inset-x-0 bottom-0 bg-ink/80 py-1 text-center text-xs font-semibold text-white">Out of stock</span>
-        ) : null}
-        {product.isBestSeller ? (
-          <span className="absolute left-2 top-2 rounded bg-accent px-2 py-0.5 text-[11px] font-semibold text-white">Bestseller</span>
-        ) : null}
-        {product.rating > 0 ? (
-          <span className="absolute bottom-2 left-2 rounded bg-white/90 px-1.5 py-0.5 text-xs text-ink">
-            <span aria-hidden="true" className="text-[#f5b301]">★</span> {product.rating.toFixed(1)}
-            {product.reviewCount > 0 ? <span className="text-ink-muted"> ({product.reviewCount})</span> : null}
+          <span className="absolute inset-x-0 bottom-0 bg-ink/80 py-0.5 text-center text-[10px] font-semibold text-white @min-[160px]:text-xs">
+            Out of stock
           </span>
         ) : null}
       </div>
-      <div className="px-1.5 pb-2 pt-3">
-        <p className="line-clamp-2 min-h-[2.75rem] text-base font-extrabold leading-snug text-ink sm:text-[17px]">{name}</p>
-        <p className="mt-2 flex flex-wrap items-baseline gap-x-2">
-          <span className="text-lg font-bold text-accent">{formatPrice(product.price)}</span>
-          {hasDiscount ? (
-            <span className="text-xs text-ink-muted line-through">{formatPrice(product.compareAtPrice as number)}</span>
+
+      {showStrip ? (
+        <div className="flex items-center justify-between gap-1 bg-[#f7c948] px-1.5 py-1 @min-[160px]:px-2.5 @min-[160px]:py-1.5">
+          <span className="truncate text-[9px] font-bold text-ink @min-[160px]:text-xs">
+            {saved > 0 ? `Save ${formatPrice(saved)}` : ""}
+          </span>
+          {product.rating > 0 ? (
+            <span className="flex shrink-0 items-center gap-0.5 rounded bg-white px-1 py-px text-[9px] font-semibold text-ink @min-[160px]:text-xs">
+              <span aria-hidden="true" className="text-[#f5b301]">★</span>
+              {product.rating.toFixed(1)}
+            </span>
           ) : null}
-          {percentOff >= 5 ? <span className="text-xs font-semibold text-[#2f7d4f]">{percentOff}% off</span> : null}
+        </div>
+      ) : null}
+
+      <div className="px-1.5 pb-2 pt-1.5 @min-[160px]:px-3 @min-[160px]:pb-3 @min-[160px]:pt-2.5">
+        <p className="line-clamp-2 min-h-[2.1rem] text-xs font-bold leading-snug text-ink @min-[160px]:min-h-[2.75rem] @min-[160px]:text-base">
+          {name}
         </p>
-        {fewLeft ? <p className="mt-1 text-xs font-medium text-[#b45309]">Only {product.stock} left</p> : null}
+        <div className="my-1.5 border-t border-dotted border-ink/25 @min-[160px]:my-2.5" />
+        <p className="text-sm font-extrabold text-ink @min-[160px]:text-xl">{formatPrice(product.price)}</p>
+        {hasDiscount ? (
+          <p className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5 @min-[160px]:gap-x-2">
+            <span className="text-[10px] text-ink-muted line-through @min-[160px]:text-sm">
+              {formatPrice(product.compareAtPrice as number)}
+            </span>
+            {percentOff >= 5 ? (
+              <span className="text-[10px] font-bold text-[#2f9e6b] @min-[160px]:text-sm">{percentOff}% off</span>
+            ) : null}
+          </p>
+        ) : null}
+        {fewLeft ? <p className="mt-1 text-[10px] font-medium text-[#b45309] @min-[160px]:text-xs">Only {product.stock} left</p> : null}
       </div>
     </Link>
   );
