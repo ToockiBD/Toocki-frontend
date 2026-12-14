@@ -16,8 +16,8 @@ export interface Product {
   images: string[];
   media?: ProductMedia[];
   hoverImage?: string;
-  /** Large picture-and-text blocks under the product. Not supplied by the API yet. */
-  highlights?: { image: string; title: string; text: string }[];
+  /** Quick Product Highlights cards uploaded in the admin (mobile + desktop artwork). */
+  highlights?: { mobileImage: string; desktopImage: string }[];
   /** Small picture-and-text tiles in a row, under the highlights. Not supplied by the API yet. */
   tiles?: { image: string; title: string; text: string }[];
   category: string;

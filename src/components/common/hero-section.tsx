@@ -144,6 +144,7 @@ export function HeroSection() {
   return (
     <section
       className="relative w-full"
+      data-swipe-ignore="true"
       aria-roledescription="carousel"
       aria-label="Featured promotions"
       onMouseEnter={() => setPaused(true)}

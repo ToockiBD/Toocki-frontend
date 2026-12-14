@@ -55,3 +55,6 @@ next-env.d.ts
 
 # OS
 Desktop.ini
+
+# Local dev image uploads (written by the backend when ImageKit is not configured)
+public/uploads/
