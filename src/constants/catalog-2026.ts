@@ -3,7 +3,7 @@ import type { Product } from "@/types/product";
 /** Local-only Toocki test catalog. Sample BDT prices and stock are not retail data. */
 const RAW_CATALOG_2026_PRODUCTS: Product[] = [
   {
-    id: "toocki-test-01", slug: "toocki-2-in-1-usb-c-cable-with-apple-watch-wireless-charger-100w-fast-charging-data-cord-1-2m-braided-black", name: "Toocki 2-in-1 USB-C Cable with Apple Watch Wireless Charger, 100W Fast Charging Data Cord 1.2m Braided Black", shortName: "2-in-1 USB-C Cable with Apple Watch Wireless Charger, 100W",
+    id: "toocki-test-01", slug: "toocki-2-in-1-usb-c-cable-with-apple-watch-wireless-charger-100w-fast-charging-data-cord-1-2m-braided-black", name: "Toocki 2-in-1 USB-C Cable with Apple Watch Wireless Charger, 100W Fast Charging Data Cord 1.2m Braided Black", shortName: "Toocki",
     brand: "Toocki", brandSlug: "toocki", category: "cables",
     description: "Test catalog preview for Toocki 2-in-1 USB-C Cable with Apple Watch Wireless Charger, 100W Fast Charging Data Cord 1.2m Braided Black. Product details are based on the manufacturer's listing. Sample price and stock are for storefront testing only.", price: 1950, images: ["/products/toocki-test/01.webp"], hoverImage: "/products/toocki-test/01.webp",
     tags: ["Test catalog"], rating: 0, reviewCount: 0, stock: 10, keyIngredients: [{ name: "Manufacturer listing preview" }],
