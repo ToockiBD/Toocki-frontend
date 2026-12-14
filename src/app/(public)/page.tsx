@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
 import { HeroSection } from "@/components/common/hero-section";
 import { BlogRow } from "@/components/home/blog-row";
-import { BrandStory } from "@/components/home/brand-story";
+import { CategoryShowcase } from "@/components/home/category-showcase";
 import { CategoryTiles } from "@/components/home/category-tiles";
-import { CollectionTabs } from "@/components/home/collection-tabs";
 import { FlashSale } from "@/components/home/flash-sale";
-import { FeatureBanners } from "@/components/home/feature-banners";
 import { PlatformStrip } from "@/components/home/platform-strip";
-import { ProductRow } from "@/components/home/product-row";
 import { TopPicks } from "@/components/home/top-picks";
 import { TrustStrip } from "@/components/home/trust-strip";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -37,11 +34,8 @@ export default function HomePage() {
       <CategoryTiles />
       <FlashSale />
       <TopPicks />
-      <ProductRow title="Shop New Arrivals" filters={{ tab: "new", limit: "10" }} href="/shop?tab=new" />
+      <CategoryShowcase />
       <TrustStrip />
-      <CollectionTabs />
-      <FeatureBanners />
-      <BrandStory />
       <BlogRow />
     </div>
   );

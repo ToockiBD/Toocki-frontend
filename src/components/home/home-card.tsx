@@ -21,6 +21,12 @@ export function HomeCard({ product, className }: { product: Product; className?:
 
   return (
     <Link href={productPath(product)} className={cn(cardClass, "block no-underline", className)}>
+      {/* Savings sit in normal flow above the image so the photo is never covered. */}
+      {saved > 0 ? (
+        <span className="mb-1.5 block rounded-t-md bg-ink py-1 text-center text-xs font-semibold text-white">
+          Save <span className="text-[#ffd84d]">{formatPrice(saved)}</span>
+        </span>
+      ) : null}
       <div className={imageClass}>
         <ProductImage
           src={firstRenderableImageSrc(product.images?.[0])}
@@ -31,16 +37,11 @@ export function HomeCard({ product, className }: { product: Product; className?:
           fallbackId={product.id}
           deliveryPreset="productCard"
         />
-        {saved > 0 ? (
-          <span className="absolute inset-x-0 top-0 bg-ink/90 py-1 text-center text-xs font-semibold text-white">
-            Save <span className="text-[#ffd84d]">{formatPrice(saved)}</span>
-          </span>
-        ) : null}
         {soldOut ? (
           <span className="absolute inset-x-0 bottom-0 bg-ink/80 py-1 text-center text-xs font-semibold text-white">Out of stock</span>
         ) : null}
         {product.isBestSeller ? (
-          <span className={cn("absolute left-2 rounded bg-accent px-2 py-0.5 text-[11px] font-semibold text-white", saved > 0 ? "top-8" : "top-2")}>Bestseller</span>
+          <span className="absolute left-2 top-2 rounded bg-accent px-2 py-0.5 text-[11px] font-semibold text-white">Bestseller</span>
         ) : null}
         {product.rating > 0 ? (
           <span className="absolute bottom-2 left-2 rounded bg-white/90 px-1.5 py-0.5 text-xs text-ink">
