@@ -1,97 +1,48 @@
 "use client";
 
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { HomeCard } from "@/components/home/home-card";
+import { useCategoryBanners } from "@/hooks/use-category-banners";
 import { useProducts } from "@/hooks/use-products";
 import { categoryHref } from "@/constants/toocki";
+import { safeHref } from "@/lib/safe-href";
+import { isRenderableImageSrc } from "@/lib/safe-image-src";
+import type { CategoryBanner } from "@/types/category-banner";
 import type { Product } from "@/types/product";
 
 /**
- * One product block per category, styled after the reference brand page:
- * a wide hero banner, an orange category heading with a short subtitle, then
- * a full grid of that category's products. A block only renders when the
- * category actually has products, so empty categories never leave dead space.
+ * One product block per category, laid out like the reference brand page: the
+ * admin's banner image on top, then the category name with a "View All" link on
+ * the same line, then the grid. A block renders only if the category has products.
  */
-type CategoryBlock = {
-  slug: string;
-  title: string;
-  tagline: string;
-  subtitle: string;
-  art: string;
-};
+const BLOCKS = [
+  { slug: "cables", title: "Cables" },
+  { slug: "chargers", title: "Chargers" },
+  { slug: "car-chargers", title: "Car Chargers" },
+  { slug: "power-banks", title: "Power Banks" },
+  { slug: "wireless-chargers", title: "Wireless Chargers" },
+  { slug: "accessories", title: "Accessories" },
+] as const;
 
-const BLOCKS: readonly CategoryBlock[] = [
-  {
-    slug: "cables",
-    title: "Toocki Cables",
-    tagline: "Charge faster,\nlast longer",
-    subtitle: "High-speed, durable charging cables for every device.",
-    art: "hero-cables",
-  },
-  {
-    slug: "chargers",
-    title: "Toocki Chargers",
-    tagline: "Power up\nanytime",
-    subtitle: "Fast, safe and reliable charging for your everyday devices.",
-    art: "hero-chargers",
-  },
-  {
-    slug: "car-chargers",
-    title: "Toocki Car Chargers",
-    tagline: "Power on\nthe go",
-    subtitle: "Keep every device charged on the road.",
-    art: "car-charger",
-  },
-  {
-    slug: "power-banks",
-    title: "Toocki Power Banks",
-    tagline: "Stay charged\nanywhere",
-    subtitle: "Portable power that keeps up with your day.",
-    art: "hero-power-banks",
-  },
-  {
-    slug: "wireless-chargers",
-    title: "Toocki Wireless Chargers",
-    tagline: "Cable-free\nconvenience",
-    subtitle: "Simply set down your device and charge.",
-    art: "hero-wireless",
-  },
-  {
-    slug: "accessories",
-    title: "Toocki Accessories",
-    tagline: "More from\nToocki",
-    subtitle: "Smart add-ons for a cleaner everyday setup.",
-    art: "earphones",
-  },
-];
+/** Wide banner, matching the reference layout's landscape strip (upload 1440 × 400 px). */
+function CategoryBannerImage({ banner, title }: { banner: CategoryBanner | undefined; title: string }) {
+  if (!banner || !isRenderableImageSrc(banner.imageUrl)) return null;
 
-function CategoryBanner({ block }: { block: CategoryBlock }) {
+  const href = safeHref(banner.targetUrl) ?? categoryHref(banner.categorySlug);
+  // eslint-disable-next-line @next/next/no-img-element
+  const image = <img src={banner.imageUrl} alt={banner.altText || title} className="aspect-[1440/400] w-full rounded-lg object-cover" />;
+
   return (
-    <Link
-      href={categoryHref(block.slug)}
-      className="relative grid min-h-[150px] grid-cols-[1.15fr_0.85fr] overflow-hidden rounded-lg bg-gradient-to-r from-[#fff6e8] to-[#ffedd1] no-underline sm:min-h-[190px]"
-    >
-      <span className="relative z-10 flex flex-col justify-center py-5 pl-5 sm:py-8 sm:pl-10">
-        <span className="text-lg font-black tracking-tight text-[#f2732e] sm:text-2xl">TOOCKI</span>
-        <span className="mt-1.5 whitespace-pre-line text-xl font-black uppercase leading-[1.05] text-ink sm:text-3xl">
-          {block.tagline}
-        </span>
-        <span className="mt-2.5 inline-flex w-fit items-center gap-1 rounded-full bg-ink px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-white sm:text-xs">
-          Shop {block.title.replace("Toocki ", "")} <span aria-hidden="true">&rarr;</span>
-        </span>
-      </span>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={`/art/${block.art}.svg`}
-        alt=""
-        className="absolute bottom-0 right-0 h-[105%] w-[58%] object-contain object-right-bottom"
-      />
+    <Link href={href} className="block no-underline">
+      {image}
     </Link>
   );
 }
 
 export function CategoryShowcase() {
   const { data } = useProducts({ limit: "100" });
+  const { bySlug } = useCategoryBanners();
   const products = (data?.products ?? []).filter((product) => product.category !== "combo");
 
   const blocks = BLOCKS.map((block) => ({
@@ -104,18 +55,17 @@ export function CategoryShowcase() {
   return (
     <>
       {blocks.map((block) => (
-        <section
-          key={block.slug}
-          className="mx-auto max-w-[1440px] px-4 py-6 lg:px-12 lg:py-8"
-          aria-label={block.title}
-        >
-          <CategoryBanner block={block} />
+        <section key={block.slug} className="mx-auto max-w-[1440px] px-4 py-6 lg:px-12 lg:py-8" aria-label={block.title}>
+          <CategoryBannerImage banner={bySlug[block.slug]} title={block.title} />
 
-          <div className="mb-4 mt-6">
-            <h2 className="font-sans text-2xl font-bold leading-tight text-[#f2732e] lg:text-[28px]">
-              {block.title}
-            </h2>
-            <p className="mt-1 text-sm text-ink-soft">{block.subtitle}</p>
+          <div className="mb-4 mt-6 flex items-end justify-between gap-4">
+            <h2 className="font-sans text-2xl font-semibold leading-tight text-ink lg:text-[28px]">{block.title}</h2>
+            <Link
+              href={categoryHref(block.slug)}
+              className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-ink no-underline hover:text-accent"
+            >
+              View All <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">

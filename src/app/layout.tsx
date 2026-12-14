@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Figtree, Hind_Siliguri } from "next/font/google";
+import { Hind_Siliguri, Inter } from "next/font/google";
 import { QueryProvider } from "@/providers/query-provider";
 import { GoogleAuthProvider } from "@/providers/google-auth-provider";
 import { StoreHydration } from "@/components/providers/store-hydration";
@@ -21,13 +21,13 @@ import { DEFAULT_OG_IMAGE } from "@/lib/seo/metadata";
 import "./globals.css";
 
 /**
- * Typography: one English face, **Figtree**, for everything (headings, body, buttons,
+ * Typography: one English face, **Inter**, for everything (headings, body, buttons,
  * prices). Self-hosted by `next/font`. **Hind Siliguri** is only the Bangla face, applied
  * through `--font-bangla` and the `:lang(bn)` rule in `globals.css`.
  */
-const figtree = Figtree({
+const inter = Inter({
   subsets: ["latin"],
-  variable: "--font-figtree",
+  variable: "--font-inter",
   display: "swap",
 });
 
@@ -110,7 +110,7 @@ export default async function RootLayout({
   // campaign that is actually published instead of a stand-in that then changes.
   const announcement = await getAnnouncement();
 
-  const fontVariables = `${figtree.variable} ${hindSiliguri.variable}`;
+  const fontVariables = `${inter.variable} ${hindSiliguri.variable}`;
 
   return (
     <html lang="en" className={fontVariables}>
