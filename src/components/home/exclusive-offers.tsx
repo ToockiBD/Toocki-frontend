@@ -11,8 +11,8 @@ import type { Product } from "@/types/product";
 
 /**
  * Homepage "Exclusive Offers", in place of the old flash sale. A grid of the same
- * product card used everywhere else: three across on a phone (two rows), four on
- * a tablet, six on a desktop. Products picked in the admin's Flash Sale page come
+ * product card used everywhere else: two across on a phone (two rows), four on
+ * a tablet and six on a desktop, always a single row on larger screens. Products picked in the admin's Flash Sale page come
  * first; otherwise it is every product with a sale price, biggest saving first.
  */
 export function ExclusiveOffers() {
@@ -33,7 +33,7 @@ export function ExclusiveOffers() {
       : all
           .filter((product) => savingsOf(product) > 0)
           .sort((a, b) => savingsOf(b) / (b.compareAtPrice as number) - savingsOf(a) / (a.compareAtPrice as number))
-  ).slice(0, 12);
+  ).slice(0, 6);
 
   if (deals.length === 0) return null;
 
@@ -47,12 +47,12 @@ export function ExclusiveOffers() {
         <ViewAllLink href="/shop?tab=deals" />
       </div>
 
-      <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3 lg:grid-cols-6 lg:gap-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6 lg:gap-4">
         {deals.map((product, index) => (
           <HomeCard
             key={`offer-${product.id}`}
             product={product}
-            className={cn("w-full", index >= 6 && "hidden sm:block")}
+            className={cn("w-full sm:w-full", index >= 4 && "hidden lg:block")}
           />
         ))}
       </div>

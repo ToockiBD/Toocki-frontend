@@ -63,9 +63,9 @@ export function CategoryShowcase() {
             <ViewAllLink href={categoryHref(block.slug)} />
           </div>
 
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3 lg:grid-cols-6 lg:gap-4">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6 lg:gap-4">
             {block.items.map((product: Product) => (
-              <HomeCard key={product.id} product={product} className="w-full" />
+              <HomeCard key={product.id} product={product} className="w-full sm:w-full" />
             ))}
           </div>
         </section>
