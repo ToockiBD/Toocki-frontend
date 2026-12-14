@@ -587,8 +587,11 @@ const main = (): void => {
 
   const pdpSource = readSource(PDP_FILE);
   check(
-    "PDP: the related-products thumbnail is its own guarded component",
-    /<RelatedThumb product=/.test(pdpSource) && !/src=\{p\.images\[0\]\}/.test(pdpSource)
+    "PDP: related products render through the guarded product card",
+    /from "@\/components\/home\/home-card"/.test(pdpSource) &&
+      /<HomeCard product=/.test(pdpSource) &&
+      !/src=\{p\.images\[0\]\}/.test(pdpSource),
+    "related products must use HomeCard (listed in IMAGE_SITES) or their own guarded thumbnail"
   );
 
   /* ── I. Controls ───────────────────────────────────────────────────── */
