@@ -5,13 +5,13 @@ import { QueryProvider } from "@/providers/query-provider";
 import { GoogleAuthProvider } from "@/providers/google-auth-provider";
 import { StoreHydration } from "@/components/providers/store-hydration";
 import { BotProtection } from "@/components/providers/bot-protection";
+import { SwipeHistory } from "@/components/common/swipe-history";
 import { AnnouncementBar } from "@/components/layout/announcement-bar";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { MobileBottomBar } from "@/components/layout/mobile-bottom-bar";
 import { CartDrawer } from "@/components/cart/cart-summary";
 import { Toaster } from "@/components/ui/toaster";
-import { ScrollProgress } from "@/components/common/scroll-progress";
 import { PromotionCampaign } from "@/components/common/promotion-campaign";
 import { BackToTop } from "@/components/layout/back-to-top";
 import { ChatButtons } from "@/components/layout/chat-buttons";
@@ -120,9 +120,9 @@ export default async function RootLayout({
         <BotProtection />
         <GoogleAuthProvider>
           <QueryProvider>
+            <SwipeHistory />
             <StoreHydration />
             <GoogleAnalytics />
-            <ScrollProgress />
             <AnnouncementBar initial={announcement} />
             <Navbar />
             <CartDrawer />

@@ -44,8 +44,8 @@ export function PdpGallery({ images, name, badge }: Props) {
   }, [selected]);
 
   return (
-    <div className="flex min-w-0 flex-col gap-3 lg:flex-row-reverse lg:gap-3">
-      <div className="relative aspect-square w-full min-w-0 overflow-hidden rounded-sm bg-white lg:flex-1 lg:self-start">
+    <div className="flex min-w-0 flex-col gap-3 lg:flex-row-reverse lg:gap-3" data-swipe-ignore="true">
+      <div className="relative aspect-square w-full min-w-0 overflow-hidden rounded-2xl border border-border bg-white lg:flex-1 lg:self-start">
         {current ? (
           <button
             type="button"
@@ -135,7 +135,7 @@ export function PdpGallery({ images, name, badge }: Props) {
                 type="button"
                 onClick={() => setSelected(index)}
                 className={cn(
-                  "relative aspect-square w-14 shrink-0 overflow-hidden rounded-sm border bg-white md:w-16 lg:w-full",
+                  "relative aspect-square w-14 shrink-0 overflow-hidden rounded-xl border bg-white md:w-16 lg:w-full",
                   selected === index ? "border-accent" : "border-transparent",
                 )}
                 aria-label={`Show picture ${index + 1}`}

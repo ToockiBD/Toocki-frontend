@@ -78,7 +78,7 @@ export function Carousel({
   };
 
   return (
-    <div>
+    <div data-swipe-ignore="true">
       <div
         ref={track}
         onScroll={updateProgress}

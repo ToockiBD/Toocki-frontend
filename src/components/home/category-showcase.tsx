@@ -14,7 +14,7 @@ import type { Product } from "@/types/product";
 /**
  * One product block per category, laid out like the reference brand page: the
  * admin's banner image on top, then the category name with a "View All" link on
- * the same line, then the grid. A block renders only if the category has products.
+ * one line, then the grid. A block renders only if the category has products.
  */
 const BLOCKS = [
   { slug: "cables", title: "Cables" },
@@ -25,13 +25,35 @@ const BLOCKS = [
   { slug: "accessories", title: "Accessories" },
 ] as const;
 
-/** Wide banner, matching the reference layout's landscape strip (upload 1440 × 400 px). */
-function CategoryBannerImage({ banner, title }: { banner: CategoryBanner | undefined; title: string }) {
-  if (!banner || !isRenderableImageSrc(banner.imageUrl)) return null;
+/** Bundled sample artwork shown until a banner is uploaded from the admin panel. */
+const SAMPLE_BANNER_BY_SLUG: Record<string, string> = {
+  cables: "/banners/cables-sample.svg",
+  chargers: "/banners/chargers-sample.svg",
+  "car-chargers": "/banners/car-chargers-sample.svg",
+  "power-banks": "/banners/power-banks-sample.svg",
+  "wireless-chargers": "/banners/wireless-chargers-sample.svg",
+  accessories: "/banners/accessories-sample.svg",
+};
 
-  const href = safeHref(banner.targetUrl) ?? categoryHref(banner.categorySlug);
+/**
+ * Wide banner strip. The image keeps its uploaded aspect ratio (no cropping) so
+ * the artwork reads the same on phone, tablet and laptop. Recommended upload
+ * size is around 1200 × 220 to 1440 × 400 px.
+ */
+function CategoryBannerImage({ banner, slug, title }: { banner: CategoryBanner | undefined; slug: string; title: string }) {
+  const uploaded = banner && isRenderableImageSrc(banner.imageUrl) ? banner.imageUrl : null;
+  const imageUrl = uploaded ?? SAMPLE_BANNER_BY_SLUG[slug];
+  if (!imageUrl) return null;
+
+  const href = safeHref(banner?.targetUrl) ?? categoryHref(slug);
   // eslint-disable-next-line @next/next/no-img-element
-  const image = <img src={banner.imageUrl} alt={banner.altText || title} className="aspect-[1440/400] w-full rounded-lg object-cover" />;
+  const image = (
+    <img
+      src={imageUrl}
+      alt={banner?.altText || `Toocki ${title} banner`}
+      className="block h-auto w-full rounded-xl sm:rounded-2xl"
+    />
+  );
 
   return (
     <Link href={href} className="block no-underline">
@@ -55,11 +77,16 @@ export function CategoryShowcase() {
   return (
     <>
       {blocks.map((block) => (
-        <section key={block.slug} className="mx-auto max-w-[1440px] px-4 py-6 lg:px-12 lg:py-8" aria-label={block.title}>
-          <CategoryBannerImage banner={bySlug[block.slug]} title={block.title} />
+        <section key={block.slug} className="mx-auto max-w-[1440px] px-4 py-6 lg:px-12 lg:py-8" aria-label={`Toocki ${block.title}`}>
+          <div className="mb-5 sm:mb-6">
+            <CategoryBannerImage banner={bySlug[block.slug]} slug={block.slug} title={block.title} />
+          </div>
 
-          <div className="mb-4 mt-6 flex items-center justify-between gap-4">
-            <h2 className="font-sans text-2xl font-semibold leading-tight text-ink lg:text-[28px]">{block.title}</h2>
+          <div className="mb-4 flex items-center justify-between gap-4">
+            <h2 className="font-sans text-2xl leading-tight text-ink lg:text-4xl">
+              <span className="font-light">Toocki </span>
+              <span className="font-bold">{block.title}</span>
+            </h2>
             <ViewAllLink href={categoryHref(block.slug)} />
           </div>
 

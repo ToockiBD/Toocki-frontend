@@ -49,16 +49,12 @@ export function sampleProduct(slug: string): Product | undefined {
           { label: "Blue", volume: "", price: 0, stock: 0 },
         ],
     highlights: [
-      {
-        image: extras[0],
-        title: "First highlight heading",
-        text: "A large picture with a short paragraph under it, explaining one thing this product does well.",
-      },
-      {
-        image: extras[1],
-        title: "Second highlight heading",
-        text: "Another picture and paragraph. Add as many as the product needs.",
-      },
+      { mobileImage: extras[0], desktopImage: extras[0] },
+      { mobileImage: extras[1], desktopImage: extras[1] },
+      { mobileImage: extras[2], desktopImage: extras[2] },
+      { mobileImage: extras[3], desktopImage: extras[3] },
+      { mobileImage: extras[0], desktopImage: extras[1] },
+      { mobileImage: extras[2], desktopImage: extras[3] },
     ],
     tiles: [
       { image: art, title: "Tile heading one", text: "A short line about one detail." },

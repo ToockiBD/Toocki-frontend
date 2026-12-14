@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Sparkles } from "lucide-react";
 import { ProductImage } from "@/components/common/product-image";
 import { savingsOf } from "@/lib/savings";
 import { productShortName } from "@/lib/product-name";
@@ -9,7 +10,7 @@ import type { Product } from "@/types/product";
 
 /**
  * The one product card used across the homepage. Layout follows the reference:
- * photo with a black badge, a yellow strip under it (savings on the left, rating
+ * photo with a black badge, an orange strip under it (savings on the left, rating
  * on the right), then the name, a dotted line, the price and the discount.
  *
  * Text sizes use container queries, so the same card reads well both in a narrow
@@ -54,9 +55,17 @@ export function HomeCard({ product, className }: { product: Product; className?:
       </div>
 
       {showStrip ? (
-        <div className="flex items-center justify-between gap-1 bg-[#f7c948] px-1.5 py-1 @min-[160px]:px-2.5 @min-[160px]:py-1.5">
-          <span className="truncate text-[9px] font-bold text-ink @min-[160px]:text-xs">
-            {saved > 0 ? `Save ${formatPrice(saved)}` : ""}
+        <div className="flex items-center justify-between gap-1 bg-[#E75713] px-1.5 py-1 @min-[160px]:px-2.5 @min-[160px]:py-1.5">
+          <span className="flex min-w-0 items-center gap-0.5 truncate text-[9px] font-extrabold text-white @min-[160px]:gap-1 @min-[160px]:text-xs">
+            {saved > 0 ? (
+              <>
+                <span className="truncate">
+                  Save <span className="text-[#FFD84D]">{formatPrice(saved)}</span>
+                  <span className="hidden @min-[200px]:inline"> Today!</span>
+                </span>
+                <Sparkles aria-hidden="true" className="h-3 w-3 shrink-0 text-[#FFD84D]" />
+              </>
+            ) : null}
           </span>
           {product.rating > 0 ? (
             <span className="flex shrink-0 items-center gap-0.5 rounded bg-white px-1 py-px text-[9px] font-semibold text-ink @min-[160px]:text-xs">

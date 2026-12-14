@@ -3,8 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
-import { AlertCircle, Check, Loader2, Minus, Plus, Star } from "lucide-react";
+import { AlertCircle, Loader2, Minus, Plus, Star } from "lucide-react";
 import { useProduct, useRelatedProducts } from "@/hooks/use-products";
 import { useCartStore } from "@/store/cart.store";
 import { useToastStore } from "@/store/toast.store";
@@ -13,10 +12,10 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProductReviews, ReviewHeader } from "@/components/product/product-reviews";
 import { PdpGallery } from "@/components/product/pdp-gallery";
-import { HelpBox, ProductFolds, SpecsAndManual, TrustRow } from "@/components/product/pdp-info-blocks";
+import { ManualDownload, PdpTrustStrip, ProductHighlights, ProductSpecifications } from "@/components/product/pdp-sections";
 import { BuyBar } from "@/components/product/buy-bar";
-import { OrderByChat } from "@/components/product/order-by-chat";
-import { DeliveryInfo } from "@/components/product/delivery-info";
+import { HomeCard } from "@/components/home/home-card";
+import { TOOCKI_CATEGORIES, categoryHref } from "@/constants/toocki";
 import { cn, formatPrice } from "@/lib/utils";
 import {
   formatPreOrderDate,
@@ -25,37 +24,11 @@ import {
 } from "@/lib/pre-order";
 import { firstRenderableImageSrc, isRenderableImageSrc } from "@/lib/safe-image-src";
 import { productFullName, productShortName } from "@/lib/product-name";
-import { productPath } from "@/lib/product-path";
 import { sampleProduct } from "@/lib/sample-product";
 import type { Product, SizeOption } from "@/types/product";
 
 function getErrorStatus(error: unknown) {
   return (error as { response?: { status?: number } } | undefined)?.response?.status;
-}
-
-/**
- * Related-product thumbnail.
- *
- * `p.images[0]` is a stored URL, and `next/image`'s default loader **throws** for
- * a host absent from `images.remotePatterns` — which removes this page, not just
- * the thumbnail. `lib/safe-image-src.ts` has the guard and the reasoning.
- */
-function RelatedThumb({ product }: { product: Product }) {
-  const src = firstRenderableImageSrc(...(product.images ?? []), product.hoverImage);
-
-  if (!src) {
-    return <div className="absolute inset-0 bg-[#f5f7f9]" aria-hidden="true" />;
-  }
-
-  return (
-    <Image
-      src={src}
-      alt={productFullName(product)}
-      fill
-      className="object-contain"
-      sizes="(max-width: 1024px) 50vw, 25vw"
-    />
-  );
 }
 
 export default function ProductPage() {
@@ -201,63 +174,96 @@ export default function ProductPage() {
   const images = storedImages.length
     ? storedImages
     : [product.hoverImage].filter(isRenderableImageSrc);
-  const highlights = (product.highlights ?? []).filter((item) => isRenderableImageSrc(item.image));
-  const tiles = (product.tiles ?? []).filter((item) => isRenderableImageSrc(item.image));
   const shortName = productShortName(product);
   const fullName = productFullName(product);
   const tag = product.tags?.[0]?.replace(/[-_]+/g, " ");
-  // The admin's "key ingredients" list is used as the feature list.
-  const features = (product.keyIngredients ?? []).filter((item) => item?.name?.trim());
   const optionLabels = sizeOptions.map((option) => option.volume || option.label);
   const hasDiscount = !!compareAtPrice && compareAtPrice > displayPrice;
   // The sample shows where the prices go without inventing any.
   const priceText = sample ? "৳0,000" : formatPrice(displayPrice);
   const compareText = sample ? "৳0,000" : hasDiscount ? formatPrice(compareAtPrice) : undefined;
+  const percentOff = hasDiscount ? Math.round((1 - displayPrice / (compareAtPrice as number)) * 100) : 0;
   const buttonLabel = !canPurchase && !isPreOrder ? "Out Of Stock" : (availability?.ctaLabel ?? "Add to Cart");
   const badge = product.isNew || product.tag === "new" ? "New" : product.isBestSeller || product.tag === "best" ? "Bestseller" : undefined;
+  const categoryLabel =
+    TOOCKI_CATEGORIES.find((category) => category.slug === product.category)?.label ??
+    product.category.replace(/[-_]+/g, " ");
+
+  const renderHeading = (primary: boolean) => {
+    const TitleTag = primary ? "h1" : "p";
+    return (
+      <>
+        <div className="flex flex-wrap items-center gap-2">
+          {tag ? (
+            <span className="inline-block rounded-full bg-[#fbefcd] px-2.5 py-1 text-xs capitalize text-ink">{tag}</span>
+          ) : null}
+          {product.reviewCount > 0 || sample ? (
+            <a href="#reviews" className="flex w-fit items-center gap-1.5 text-sm text-ink-soft">
+              <span className="flex" aria-label={`${product.rating} out of 5 stars`}>
+                {[1, 2, 3, 4, 5].map((star) => (
+                  // Part-filled for ratings between whole stars.
+                  <span key={star} className="relative h-4 w-4 text-[#2f7d4f]">
+                    <Star className="h-4 w-4" />
+                    <span
+                      className="absolute inset-y-0 left-0 overflow-hidden"
+                      style={{ width: `${Math.max(0, Math.min(1, product.rating - star + 1)) * 100}%` }}
+                    >
+                      <Star className="h-4 w-4 fill-current" />
+                    </span>
+                  </span>
+                ))}
+              </span>
+              <span className="font-semibold text-ink">{product.rating.toFixed(1)}</span>
+              <span>({product.reviewCount})</span>
+            </a>
+          ) : null}
+        </div>
+        <TitleTag className="mt-2 break-words font-sans! text-[26px] font-bold! leading-tight text-ink lg:text-[32px]">{shortName}</TitleTag>
+        {fullName !== shortName ? <p className="mt-1.5 text-sm leading-6 text-ink-soft">{fullName}</p> : null}
+        {!primary && product.description ? (
+          <p className="mt-2 line-clamp-3 text-sm leading-6 text-ink-soft">{product.description}</p>
+        ) : null}
+        {primary && fullName === shortName && product.description ? (
+          <p className="mt-1.5 line-clamp-3 text-sm leading-6 text-ink-soft">{product.description}</p>
+        ) : null}
+      </>
+    );
+  };
 
   return (
     <div className="bg-surface-warm pb-10">
       <div className="mx-auto max-w-[1440px] px-4 pt-1 lg:px-12">
+        <nav className="mb-3 flex items-center gap-1.5 overflow-hidden text-xs text-ink-soft" aria-label="Breadcrumb">
+          <Link href="/" className="shrink-0 hover:text-accent">Home</Link>
+          <span aria-hidden="true">›</span>
+          <Link href="/shop" className="shrink-0 hover:text-accent">Shop</Link>
+          <span aria-hidden="true">›</span>
+          <Link href={categoryHref(product.category)} className="shrink-0 hover:text-accent">{categoryLabel}</Link>
+          <span aria-hidden="true">›</span>
+          <span className="truncate text-ink">{shortName}</span>
+        </nav>
+
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:items-start md:gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-10">
+          <div className="md:hidden">{renderHeading(true)}</div>
+
           <PdpGallery key={product.id} images={images} name={fullName} badge={badge} />
 
-          <div className="min-w-0 rounded-sm bg-white p-3 md:p-4 lg:p-5">
+          <div className="min-w-0 rounded-2xl border border-border bg-white p-4 shadow-card md:p-5 lg:p-6">
             {sample ? (
               <p className="mb-3 rounded bg-ink px-3 py-2 text-xs font-semibold text-white">
                 SAMPLE PAGE – not a real product. Shown only while you are building.
               </p>
             ) : null}
-            {tag ? (
-              <span className="mb-1 inline-block rounded bg-[#fbefcd] px-2.5 py-1 text-xs capitalize text-ink">{tag}</span>
-            ) : null}
-            <h1 className="break-words font-sans! text-2xl font-semibold! leading-tight text-ink lg:text-[28px]">{shortName}</h1>
-            {fullName !== shortName ? <p className="mt-1.5 text-base leading-6 text-ink">{fullName}</p> : null}
+            <div className="hidden md:block">{renderHeading(false)}</div>
 
-            {product.reviewCount > 0 || sample ? (
-              <a href="#reviews" className="mt-2 flex w-fit items-center gap-2 text-sm text-ink-soft">
-                <span className="flex" aria-label={`${product.rating} out of 5 stars`}>
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    // Part-filled for ratings between whole stars.
-                    <span key={star} className="relative h-4 w-4 text-[#2f7d4f]">
-                      <Star className="h-4 w-4" />
-                      <span
-                        className="absolute inset-y-0 left-0 overflow-hidden"
-                        style={{ width: `${Math.max(0, Math.min(1, product.rating - star + 1)) * 100}%` }}
-                      >
-                        <Star className="h-4 w-4 fill-current" />
-                      </span>
-                    </span>
-                  ))}
-                </span>
-                {product.reviewCount} {product.reviewCount === 1 ? "review" : "reviews"}
-              </a>
-            ) : null}
-
-            <p className="mt-3 flex flex-wrap items-baseline gap-x-4">
-              <span className="text-2xl font-bold text-accent lg:text-[28px]">{priceText}</span>
+            <p className="mt-3 flex flex-wrap items-baseline gap-x-3">
+              <span className="text-2xl font-bold text-accent lg:text-3xl">{priceText}</span>
               {compareText ? <span className="text-base text-ink-muted line-through">{compareText}</span> : null}
+              {hasDiscount && percentOff > 0 ? (
+                <span className="text-sm font-semibold text-[#1f8a57]">{percentOff}% Off</span>
+              ) : null}
             </p>
+            <p className="mt-0.5 text-xs text-ink-soft">MRP (Inclusive of all taxes)</p>
             {!isPreOrder && availability ? (
               <p
                 className={cn(
@@ -272,8 +278,8 @@ export default function ProductPage() {
 
             {sizeOptions.length > 1 ? (
               <div className="mt-5">
-                <p className="text-sm uppercase text-ink">
-                  Option: <span className="font-semibold">{optionLabels[selectedSize]}</span>
+                <p className="text-sm font-semibold text-ink">
+                  Choose your option : <span className="font-normal text-ink-soft">{optionLabels[selectedSize]}</span>
                 </p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {sizeOptions.map((option, index) => (
@@ -283,8 +289,8 @@ export default function ProductPage() {
                       onClick={() => setSelectedSize(index)}
                       aria-pressed={selectedSize === index}
                       className={cn(
-                        "relative min-h-11 min-w-14 overflow-hidden rounded-sm border bg-white px-3 text-sm text-ink",
-                        selectedSize === index ? "border-ink font-semibold" : "border-ink/20",
+                        "relative min-h-11 min-w-16 overflow-hidden rounded-xl border-2 bg-white px-4 text-sm font-medium text-ink transition-colors",
+                        selectedSize === index ? "border-ink text-ink" : "border-ink/15 hover:border-ink/40",
                         // A diagonal line through an option that has run out.
                         !isPreOrder && option.stock <= 0 &&
                           "text-ink-muted after:absolute after:left-1/2 after:top-1/2 after:h-px after:w-[130%] after:-translate-x-1/2 after:-rotate-[35deg] after:bg-ink/50",
@@ -295,17 +301,6 @@ export default function ProductPage() {
                   ))}
                 </div>
               </div>
-            ) : null}
-
-            {features.length > 0 ? (
-              <ul className="mt-5 grid grid-cols-1 gap-x-4 gap-y-2 border-t border-ink/10 pt-4 text-sm text-ink lg:grid-cols-2">
-                {features.map((item, index) => (
-                  <li key={`${item.name}-${index}`} className="flex items-center gap-2">
-                    <Check className="h-4 w-4 shrink-0" strokeWidth={3} aria-hidden="true" />
-                    {item.name}
-                  </li>
-                ))}
-              </ul>
             ) : null}
 
             {isPreOrder ? (
@@ -363,50 +358,34 @@ export default function ProductPage() {
                   </button>
                 ) : null}
               </div>
-              <OrderByChat productName={product.name} />
-              <DeliveryInfo />
-              <TrustRow />
-              <div className="pt-2">
-                <ProductFolds description={product.longDescription || product.description} />
+              <div className="mt-5">
+                <PdpTrustStrip />
               </div>
-              <HelpBox />
             </div>
           </div>
         </div>
       </div>
 
-      {highlights.length > 0 ? (
-        <div className="mx-auto mt-10 max-w-[800px] space-y-10 px-4">
-          {highlights.map((item) => (
-            <section key={item.title}>
-              <div className="relative aspect-[8/5] overflow-hidden rounded-sm bg-white">
-                <Image src={item.image} alt={item.title} fill sizes="(max-width: 800px) 100vw, 768px" className="object-contain" />
+      <ProductHighlights product={product} />
+
+      <ProductSpecifications product={product} priceText={priceText} compareText={compareText} />
+
+      <ManualDownload manual={product.howToUse} productName={fullName} slug={product.slug} />
+
+      {relatedProducts.length > 0 && (
+        <section className="mx-auto mt-14 max-w-[1440px] px-4 lg:px-12" aria-label="Recommended products">
+          <h2 className="font-sans text-2xl font-bold text-ink sm:text-3xl">Recommended products</h2>
+          <div className="mt-5 flex gap-3 overflow-x-auto pb-2 [scrollbar-width:none] lg:grid lg:grid-cols-4 lg:gap-4 lg:overflow-visible">
+            {relatedProducts.map((p) => (
+              <div key={p.id} className="w-[46%] shrink-0 snap-start sm:w-[31%] lg:w-full">
+                <HomeCard product={p} className="w-full sm:w-full" />
               </div>
-              <h2 className="mt-3 font-sans! text-lg font-semibold! text-ink">{item.title}</h2>
-              <p className="mt-1 text-sm leading-6 text-ink-soft">{item.text}</p>
-            </section>
-          ))}
-        </div>
-      ) : null}
+            ))}
+          </div>
+        </section>
+      )}
 
-      {tiles.length > 0 ? (
-        <ul className="mx-auto mt-10 grid max-w-[1440px] gap-x-4 gap-y-8 px-4 md:grid-cols-3 lg:grid-cols-4 lg:px-12">
-          {tiles.map((item) => (
-            <li key={item.title}>
-              <div className="relative aspect-square overflow-hidden rounded-sm bg-white">
-                <Image src={item.image} alt="" fill sizes="(max-width: 768px) 100vw, 25vw" className="object-contain p-4" />
-              </div>
-              <h3 className="mt-3 font-sans! text-base font-semibold! text-ink">{item.title}</h3>
-              <p className="mt-1 text-sm leading-6 text-ink-soft">{item.text}</p>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-
-      {/* The admin's "ingredients" text holds the specifications, "how to use" the manual. */}
-      <SpecsAndManual specs={product.ingredients} manual={product.howToUse} />
-
-      <div id="reviews" className="mx-auto mt-10 max-w-[1100px] scroll-mt-28 px-4">
+      <div id="reviews" className="mx-auto mt-14 max-w-[1100px] scroll-mt-28 px-4">
         {sample ? (
           <>
             <ReviewHeader average={0} count={0} />
@@ -416,25 +395,6 @@ export default function ProductPage() {
           <ProductReviews productId={product.id} productName={fullName} />
         )}
       </div>
-
-      {relatedProducts.length > 0 && (
-        <section className="mx-auto mt-12 max-w-[1440px] px-4 lg:px-12">
-          <h2 className="text-center font-sans! text-2xl font-semibold! text-ink">You May Also Like</h2>
-          <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {relatedProducts.map((p) => (
-              <Link key={p.id} href={productPath(p)} className="block rounded-sm bg-white p-1.5 no-underline">
-                <span className="relative block aspect-square overflow-hidden rounded-sm bg-[#f5f7f9]">
-                  <RelatedThumb product={p} />
-                </span>
-                <span className="block px-1.5 pb-2 pt-3">
-                  <span className="line-clamp-2 text-sm font-semibold text-ink">{productShortName(p)}</span>
-                  <span className="mt-1 block text-base font-bold text-accent">{formatPrice(p.price)}</span>
-                </span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
 
       <BuyBar
         anchor={buyButton}
