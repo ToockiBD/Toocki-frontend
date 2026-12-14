@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Hind_Siliguri, Inter } from "next/font/google";
+import { Hind_Siliguri } from "next/font/google";
+import localFont from "next/font/local";
 import { QueryProvider } from "@/providers/query-provider";
 import { GoogleAuthProvider } from "@/providers/google-auth-provider";
 import { StoreHydration } from "@/components/providers/store-hydration";
@@ -22,11 +23,12 @@ import "./globals.css";
 
 /**
  * Typography: one English face, **Inter**, for everything (headings, body, buttons,
- * prices). Self-hosted by `next/font`. **Hind Siliguri** is only the Bangla face, applied
+ * prices). Self-hosted from `src/app/fonts` (no Google Fonts request). **Hind Siliguri** is only the Bangla face, applied
  * through `--font-bangla` and the `:lang(bn)` rule in `globals.css`.
  */
-const inter = Inter({
-  subsets: ["latin"],
+const inter = localFont({
+  src: "./fonts/Inter-Variable.ttf",
+  weight: "100 900",
   variable: "--font-inter",
   display: "swap",
 });
