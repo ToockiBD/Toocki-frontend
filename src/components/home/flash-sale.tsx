@@ -141,9 +141,9 @@ function DealOfTheDay({ product }: { product: Product }) {
 }
 
 /**
- * The homepage sale row, Deal of the Day and Trending Products. What shows, and
- * when, comes from the admin's Flash Sale page; with no choices made it falls
- * back to every product that has a sale price.
+ * The homepage sale row and Deal of the Day. What shows, and when, comes from
+ * the admin's Flash Sale page; with no choices made it falls back to every
+ * product that has a sale price.
  */
 export function FlashSale() {
   const { settings: saved, ready } = useFlashSale();
@@ -174,7 +174,6 @@ export function FlashSale() {
   const inStock = deals.filter((product) => product.stock > 0 || product.availabilityMode === "pre_order");
   const picked = settings.dealProductId ? all.find((product) => product.id === settings.dealProductId) : undefined;
   const dealOfTheDay = picked ?? [...inStock].sort((a, b) => savingsOf(b) - savingsOf(a))[0];
-  const trending = inStock.length > 0 ? inStock : deals;
 
   return (
     <section className="mx-auto max-w-[1440px] px-4 py-8 lg:px-12 lg:py-10" aria-label={settings.title}>
@@ -189,17 +188,11 @@ export function FlashSale() {
         ))}
       </Carousel>
 
-      <div className="mt-8 grid gap-5 lg:grid-cols-[minmax(300px,0.9fr)_minmax(0,1.7fr)]">
-        {dealOfTheDay ? <DealOfTheDay product={dealOfTheDay} /> : null}
-        <div className="min-w-0">
-          <h2 className="mb-5 text-2xl font-semibold leading-tight lg:text-[28px]">Trending Products</h2>
-          <Carousel href="/shop?tab=new">
-            {trending.map((product) => (
-              <HomeCard key={`trending-${product.id}`} product={product} />
-            ))}
-          </Carousel>
+      {dealOfTheDay ? (
+        <div className="mx-auto mt-8 max-w-3xl">
+          <DealOfTheDay product={dealOfTheDay} />
         </div>
-      </div>
+      ) : null}
     </section>
   );
 }
