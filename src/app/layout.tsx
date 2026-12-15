@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
-import { Hind_Siliguri } from "next/font/google";
-import localFont from "next/font/local";
+import "@fontsource/poppins/400.css";
+import "@fontsource/poppins/500.css";
+import "@fontsource/poppins/600.css";
+import "@fontsource/hind-siliguri/400.css";
+import "@fontsource/hind-siliguri/500.css";
+import "@fontsource/hind-siliguri/600.css";
+import "@fontsource/hind-siliguri/700.css";
 import { QueryProvider } from "@/providers/query-provider";
 import { GoogleAuthProvider } from "@/providers/google-auth-provider";
 import { StoreHydration } from "@/components/providers/store-hydration";
@@ -22,28 +27,10 @@ import { DEFAULT_OG_IMAGE } from "@/lib/seo/metadata";
 import "./globals.css";
 
 /**
- * Typography: one English face, **Inter**, for everything (headings, body, buttons,
- * prices). Self-hosted from `src/app/fonts` (no Google Fonts request). **Hind Siliguri** is only the Bangla face, applied
- * through `--font-bangla` and the `:lang(bn)` rule in `globals.css`.
+ * Typography: **Poppins** for English text and **Hind Siliguri** for Bangla.
+ * Self-hosted through the @fontsource CSS bundles imported above (no build-time
+ * Google Fonts fetch), so the storefront always renders the real Poppins face.
  */
-const inter = localFont({
-  src: "./fonts/Inter-Variable.ttf",
-  weight: "100 900",
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const hindSiliguri = Hind_Siliguri({
-  subsets: ["bengali", "latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-hind-siliguri",
-  display: "swap",
-  // The storefront shell is English; Bangla arrives only in long-form CMS copy.
-  // Preloading would make every page fetch the Bengali subsets for glyphs that are
-  // usually never rendered, so the face is fetched on first Bangla glyph instead.
-  preload: false,
-});
-
 export const metadata: Metadata = {
   // `metadataBase` makes every relative canonical/Open Graph/Twitter URL
   // absolute. Without it Next warns and emits relative URLs, which crawlers and
@@ -112,10 +99,8 @@ export default async function RootLayout({
   // campaign that is actually published instead of a stand-in that then changes.
   const announcement = await getAnnouncement();
 
-  const fontVariables = `${inter.variable} ${hindSiliguri.variable}`;
-
   return (
-    <html lang="en" className={fontVariables}>
+    <html lang="en">
       <body className="flex min-h-screen flex-col bg-surface-warm text-ink font-sans antialiased" suppressHydrationWarning>
         <BotProtection />
         <GoogleAuthProvider>

@@ -23,7 +23,7 @@ export default function CartPage() {
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="mb-8">
-        <h1 className="text-2xl font-light tracking-tight text-neutral-800 sm:text-3xl">
+        <h1 className="text-2xl font-bold tracking-tight text-neutral-800 sm:text-3xl">
           Shopping Cart
         </h1>
         <p className="mt-1 text-neutral-400">
@@ -36,7 +36,7 @@ export default function CartPage() {
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-brand-50">
             <ShoppingBag className="h-8 w-8 text-brand-300" />
           </div>
-          <h2 className="mt-5 text-xl font-medium text-neutral-700">
+          <h2 className="mt-5 text-xl font-semibold text-neutral-700">
             Your cart is empty
           </h2>
           <p className="mt-2 text-sm text-neutral-400">
@@ -52,7 +52,7 @@ export default function CartPage() {
             <div className="rounded-2xl border border-brand-100 bg-white">
               <div className="border-b border-brand-50 px-4 py-4 sm:px-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="font-medium text-neutral-700">Cart Items</h2>
+                  <h2 className="font-semibold text-neutral-700">Cart Items</h2>
                   <Button
                     variant="ghost"
                     size="sm"
@@ -100,7 +100,7 @@ export default function CartPage() {
 
           <div className="lg:col-span-1">
             <div className="rounded-2xl border border-brand-100 bg-white p-4 sm:p-6">
-              <h3 className="text-lg font-medium text-neutral-800">
+              <h3 className="text-lg font-semibold text-neutral-800">
                 Order Summary
               </h3>
               <div className="mt-4 space-y-2">

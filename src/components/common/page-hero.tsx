@@ -43,7 +43,7 @@ export function PageHero({ watermarkText, headingText, subtitleText, className }
         </span>
       </div>
       <div className="relative z-10 w-full max-w-3xl">
-        <h1 className="font-display text-[26px] font-medium leading-tight text-[#111111] [text-shadow:0_1px_2px_rgba(0,0,0,0.06)] md:text-[31px]">
+        <h1 className="font-display text-[26px] font-bold leading-tight text-[#111111] [text-shadow:0_1px_2px_rgba(0,0,0,0.06)] md:text-[31px]">
           {headingText}
         </h1>
         {subtitleText ? <p className="mt-3 text-base text-[#555555]">{subtitleText}</p> : null}
