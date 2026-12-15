@@ -70,7 +70,7 @@ export default async function BlogPostPage({ params }: Props) {
         ])}
       />
 
-      <h1 className="text-center font-sans! text-xl font-medium! uppercase leading-snug text-ink md:text-2xl">
+      <h1 className="text-center font-sans! text-xl font-bold! uppercase leading-snug text-ink md:text-2xl">
         {post.title}
       </h1>
       {dateLabel || post.author ? (
@@ -100,7 +100,7 @@ export default async function BlogPostPage({ params }: Props) {
       <div className="mt-10">{renderBlogContent(post.content)}</div>
 
       <div className="mt-12 rounded-2xl bg-surface p-8 text-center">
-        <h2 className="text-lg font-display font-medium text-ink">
+        <h2 className="text-lg font-display font-semibold text-ink">
           Loved this read?
         </h2>
         <p className="mt-2 text-sm text-ink/50">

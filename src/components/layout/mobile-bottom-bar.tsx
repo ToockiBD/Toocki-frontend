@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 /** Event the navbar listens for, so this bar can open the search without sharing state. */
 export const OPEN_SEARCH_EVENT = "toocki:open-search";
 
-const itemClass = "relative flex flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium text-ink no-underline";
+const itemClass = "relative flex flex-1 flex-col items-center justify-center gap-0.5 py-2 text-xs font-medium text-ink no-underline";
 
 /** Fixed bottom bar for phones; hidden from tablet width up, where the header has room. */
 export function MobileBottomBar() {

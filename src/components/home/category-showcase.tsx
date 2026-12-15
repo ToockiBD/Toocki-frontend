@@ -82,10 +82,9 @@ export function CategoryShowcase() {
             <CategoryBannerImage banner={bySlug[block.slug]} slug={block.slug} title={block.title} />
           </div>
 
-          <div className="mb-4 flex items-center justify-between gap-4">
-            <h2 className="font-sans text-2xl leading-tight text-ink lg:text-4xl">
-              <span className="font-light">Toocki </span>
-              <span className="font-bold">{block.title}</span>
+          <div className="mb-4 flex min-h-14 items-center justify-between gap-3 rounded-[12px] border border-[#e9e9e9] bg-white px-3 py-2.5 shadow-sm sm:mb-5 sm:px-5 sm:py-3.5">
+            <h2 className="font-sans text-lg font-semibold leading-7 text-ink md:text-xl">
+              Toocki {block.title}
             </h2>
             <ViewAllLink href={categoryHref(block.slug)} />
           </div>

@@ -49,7 +49,7 @@ function ProfileContent() {
   return (
     <div className="container mx-auto max-w-5xl px-4 py-8">
       <div className="mb-8">
-        <h1 className="text-2xl font-light tracking-tight text-neutral-800 sm:text-3xl">
+        <h1 className="text-2xl font-bold tracking-tight text-neutral-800 sm:text-3xl">
           My Profile
         </h1>
         <p className="mt-1 text-sm text-neutral-400">
@@ -65,7 +65,7 @@ function ProfileContent() {
                 <User className="h-8 w-8 text-brand-500" />
               </div>
               <div className="min-w-0">
-                <h2 className="truncate text-lg font-medium text-neutral-800">
+                <h2 className="truncate text-lg font-semibold text-neutral-800">
                   {user.username}
                 </h2>
                 <p className="break-words text-sm text-neutral-400">
@@ -123,7 +123,7 @@ function ProfileContent() {
           <CardContent className="p-4 sm:p-8">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
               <div>
-                <h2 className="text-lg font-medium text-neutral-800">
+                <h2 className="text-lg font-semibold text-neutral-800">
                   Recent Orders
                 </h2>
                 <p className="mt-1 text-sm text-neutral-400">

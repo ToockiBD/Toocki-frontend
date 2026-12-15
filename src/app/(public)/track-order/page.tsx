@@ -59,7 +59,7 @@ export default function TrackOrderPage() {
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-12">
       <div className="rounded-[2rem] border border-ink/10 bg-white p-6 shadow-sm sm:p-10">
         <span className="text-xs font-bold uppercase tracking-widest text-accent">Support</span>
-        <h1 className="mt-3 text-3xl font-display font-medium text-ink sm:text-4xl">Track Your Order</h1>
+        <h1 className="mt-3 text-3xl font-display font-bold text-ink sm:text-4xl">Track Your Order</h1>
         <p className="mt-3 max-w-2xl text-ink/55">
           Enter your order number and the mobile number you used when ordering. No account needed.
         </p>

@@ -465,7 +465,7 @@ function CheckoutContent() {
   if (items.length === 0) {
     return (
       <div className="container mx-auto px-4 py-20 text-center">
-        <h1 className="text-2xl font-light text-neutral-800">
+        <h1 className="text-2xl font-bold text-neutral-800">
           Your cart is empty
         </h1>
         <p className="mt-2 text-neutral-400">
@@ -489,7 +489,7 @@ function CheckoutContent() {
       </Link>
 
       <div className="mb-8">
-        <h1 className="text-2xl font-light tracking-tight text-neutral-800 sm:text-3xl">
+        <h1 className="text-2xl font-bold tracking-tight text-neutral-800 sm:text-3xl">
           Checkout
         </h1>
         {isGuest ? (
@@ -511,7 +511,7 @@ function CheckoutContent() {
             <Card className="border-brand-100">
               <CardContent className="p-4 sm:p-6">
                 <div className="mb-4">
-                  <h2 className="text-lg font-medium text-neutral-800">
+                  <h2 className="text-lg font-semibold text-neutral-800">
                     Shipping Information
                   </h2>
                   <p className="mt-1 text-sm text-neutral-400">
@@ -733,7 +733,7 @@ function CheckoutContent() {
               <CardContent className="p-4 sm:p-6">
                 <div className="mb-4 flex items-center gap-2">
                   <CreditCard className="h-5 w-5 text-brand-500" />
-                  <h2 className="text-lg font-medium text-neutral-800">
+                  <h2 className="text-lg font-semibold text-neutral-800">
                     Payment Method
                   </h2>
                 </div>
@@ -761,7 +761,7 @@ function CheckoutContent() {
           <div className="lg:sticky lg:top-24 lg:self-start">
             <Card className="border-brand-100">
               <CardContent className="p-4 sm:p-6">
-                <h3 className="text-lg font-medium text-neutral-800">
+                <h3 className="text-lg font-semibold text-neutral-800">
                   Order Summary
                 </h3>
 

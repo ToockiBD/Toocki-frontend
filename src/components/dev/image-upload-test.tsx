@@ -179,7 +179,7 @@ export function ImageUploadTest() {
         <p className="text-xs font-semibold uppercase tracking-[0.25em] text-brand-500">
           Development only
         </p>
-        <h1 className="mt-3 text-2xl font-light tracking-tight text-neutral-800 sm:text-3xl md:text-4xl">
+        <h1 className="mt-3 text-2xl font-bold tracking-tight text-neutral-800 sm:text-3xl md:text-4xl">
           Image optimization test
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-neutral-500">
