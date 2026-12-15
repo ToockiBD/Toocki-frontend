@@ -35,7 +35,7 @@ function OrdersContent() {
     <div className="container mx-auto max-w-5xl px-4 py-8">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-light tracking-tight text-neutral-800 sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-tight text-neutral-800 sm:text-3xl">
             My Orders
           </h1>
           <p className="mt-1 text-sm text-neutral-400">
@@ -54,7 +54,7 @@ function OrdersContent() {
       ) : hasError ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-white px-6 py-20 text-center">
           <AlertCircle className="h-16 w-16 text-brand-300" />
-          <h2 className="mt-4 text-xl font-medium text-neutral-700">
+          <h2 className="mt-4 text-xl font-semibold text-neutral-700">
             {isNotFoundError ? "Orders not found" : "Could not load orders"}
           </h2>
           <p className="mt-2 text-neutral-400">
@@ -69,7 +69,7 @@ function OrdersContent() {
       ) : orderList.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-white px-6 py-20 text-center">
           <Package className="h-16 w-16 text-neutral-300" />
-          <h2 className="mt-4 text-xl font-medium text-neutral-600">
+          <h2 className="mt-4 text-xl font-semibold text-neutral-600">
             No orders yet
           </h2>
           <p className="mt-2 text-neutral-400">

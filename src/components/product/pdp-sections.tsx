@@ -57,9 +57,8 @@ export function ProductHighlights({ product }: { product: Product }) {
 
   return (
     <section className="mx-auto mt-14 max-w-[1180px] px-4 lg:px-12" aria-label="Quick product highlights">
-      <h2 className="text-center font-sans text-2xl leading-tight text-ink sm:text-4xl lg:text-5xl">
-        <span className="font-light">Quick </span>
-        <span className="font-bold">Product Highlights</span>
+      <h2 className="text-center font-sans text-2xl font-bold leading-tight text-ink sm:text-4xl lg:text-5xl">
+        Quick Product Highlights
       </h2>
 
       <div className="mt-6 space-y-4 sm:mt-8">
@@ -126,7 +125,7 @@ export function ProductSpecifications({
   add("Name", fullName);
   add("Category", categoryLabel);
   add("Brand", product.brand);
-  add("MRP (Inclusive of all taxes)", compareText ? `${priceText} (Regular ${compareText})` : priceText);
+  add("MRP", compareText ? `${priceText} (Regular ${compareText})` : priceText);
   for (const spec of parseSpecLines(product.ingredients)) add(spec.label, spec.value);
   add("Warranty", `${WARRANTY_MONTHS} Months`);
   add("Delivery", "All over Bangladesh");
@@ -138,9 +137,9 @@ export function ProductSpecifications({
 
   return (
     <section className="mx-auto mt-14 max-w-[1280px] px-4 sm:mt-16 lg:px-12" aria-label="Product specifications">
-      <h2 className="font-sans text-4xl font-light leading-[0.92] tracking-tight text-ink sm:text-5xl lg:text-7xl">
+      <h2 className="font-sans text-4xl font-bold leading-[0.92] tracking-tight text-ink sm:text-5xl lg:text-7xl">
         Product
-        <span className="block font-bold">Specifications</span>
+        <span className="block">Specifications</span>
       </h2>
 
       <dl className="mt-7 grid grid-cols-2 gap-x-4 gap-y-6 sm:mt-12 sm:gap-x-10 sm:gap-y-7 lg:gap-x-16">

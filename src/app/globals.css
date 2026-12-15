@@ -75,16 +75,21 @@
   --color-peach: #fdac74;
 
   /* ── Typography ───────────────────────────────────────────────────────────
-     Inter for all English text (headings, body, buttons, prices). Hind Siliguri
-     stays in both stacks so Bangla glyphs (and the `৳` sign) resolve to it
-     per-glyph even when the markup forgets `lang="bn"`.
-     `font-display` is kept as a name so existing markup still works; it is Inter too. */
-  --font-sans: var(--font-inter, "Inter"), "Hind Siliguri", "Noto Sans Bengali",
-    ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-inter, "Inter"), "Hind Siliguri", "Noto Sans Bengali",
-    ui-sans-serif, system-ui, sans-serif;
-  --font-bangla: var(--font-hind-siliguri, "Hind Siliguri"), "Noto Sans Bengali",
+     Poppins is the English face. Generic system fallbacks stay after it so a
+     glyph Poppins does not carry (such as `৳`, which Poppins lacks) resolves to
+     the platform's Bengali face — the same fallback Motion View gets. Bangla
+     runs are switched to Hind Siliguri through the `:lang(bn)` rule below.
+
+     Motion View loads only Poppins 400/500/600, so its bold text lands on the
+     flat SemiBold face. Map heavier utilities onto 600 too, so headings, prices
+     and buttons match that look instead of jumping to a heavier 700/900 face. */
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-bangla: "Hind Siliguri", "Noto Sans Bengali",
     "Nirmala UI", ui-sans-serif, system-ui, sans-serif;
+  --font-weight-bold: 600;
+  --font-weight-extrabold: 600;
+  --font-weight-black: 600;
 
   /* ── Radius ─────────────────────────────────────────────────────────────
      v3 overrode `sm`/`DEFAULT`/`lg`/`xl` only; `md`/`2xl`/`full` keep the
@@ -366,6 +371,48 @@
   }
 }
 
+
+@keyframes promo-gift {
+
+  0%,
+  72%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+
+  78% {
+    transform: rotate(-14deg) scale(1.15);
+  }
+
+  84% {
+    transform: rotate(12deg) scale(1.15);
+  }
+
+  90% {
+    transform: rotate(-6deg) scale(1.08);
+  }
+}
+
+.animate-promo-gift {
+  animation: promo-gift 2.6s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@keyframes promo-sheen {
+  0% {
+    background-position: 200% 0;
+  }
+
+  55%,
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+.animate-promo-sheen {
+  animation: promo-sheen 3s ease-in-out infinite;
+}
+
 .discount-running-border {
   --discount-border-angle: 0deg;
   border-color: transparent;
@@ -473,24 +520,26 @@
   animation: discount-running-border 4.8s linear infinite;
 }
 
-/* Typography — headings use the display face (Lora). Deliberately unlayered so
-   it keeps the cascade position it had before: utilities such as `leading-tight`
-   still lose to this rule, exactly as they did with the previous serif heading. */
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  font-family: var(--font-display);
-  font-weight: 500;
-  line-height: 1.15;
+/* Typography — headings use Poppins (the same face as Motion View), bold by
+   default with tight leading. Kept in the base layer so utilities such as
+   `font-semibold`, `font-bold`, `leading-*` and `tracking-*` still win where a
+   component asks for them. */
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: normal;
+  }
 }
 
-/* Product name inside product / combo cards. The heading rule above is unlayered,
-   so a `font-semibold` utility can never win against it; this class is the opt-in
-   for a heavier card title. Scope stays here on purpose — page and section
-   headings remain at 500. */
+/* Product name inside product / combo cards — semibold like the reference
+   product cards, still overridable by weight utilities. */
 .product-card-name {
   font-weight: 600;
 }

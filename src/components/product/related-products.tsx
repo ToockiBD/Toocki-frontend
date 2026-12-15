@@ -14,7 +14,7 @@ export function RelatedProducts({ category, excludeId }: RelatedProductsProps) {
 
   return (
     <section className="py-12">
-      <h2 className="mb-6 text-2xl font-light tracking-tight text-neutral-800">
+      <h2 className="mb-6 text-2xl font-bold tracking-tight text-neutral-800">
         You May Also Like
       </h2>
       <div className="grid grid-cols-1 gap-4 min-[430px]:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">

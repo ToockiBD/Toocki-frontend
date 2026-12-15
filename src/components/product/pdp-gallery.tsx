@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { ChevronDown, ChevronLeft, ChevronRight, ImageIcon } from "lucide-react";
+import { ImageIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PdpLightbox } from "@/components/product/pdp-lightbox";
 
@@ -13,12 +13,11 @@ interface Props {
   badge?: string;
 }
 
-const arrowClass =
-  "absolute top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-ink/70 bg-white text-ink md:flex";
-
 /**
- * Ambrane-style gallery: thumbnails down the left on a laptop, in a row under the
- * picture on tablet and phone. Swipe the picture on touch screens.
+ * Product gallery laid out like the reference: a large rounded square picture
+ * on top and a horizontal row of square thumbnails underneath (phones and
+ * laptops alike). Swipe changes the picture; tap opens the viewer; desktop
+ * gets hover magnification.
  */
 export function PdpGallery({ images, name, badge }: Props) {
   const [selected, setSelected] = useState(0);
@@ -32,20 +31,20 @@ export function PdpGallery({ images, name, badge }: Props) {
   const current = images[selected] ?? images[0];
   const step = (offset: number) => count && setSelected((i) => (i + offset + count) % count);
 
-  // Keep the chosen thumbnail inside its strip without moving the page.
+  // Keep the chosen thumbnail inside its row without moving the page.
   useEffect(() => {
     const box = strip.current;
     const thumb = box?.children[selected] as HTMLElement | undefined;
     if (!box || !thumb) return;
     box.scrollTo({
       left: thumb.offsetLeft - (box.clientWidth - thumb.clientWidth) / 2,
-      top: thumb.offsetTop - (box.clientHeight - thumb.clientHeight) / 2,
+      top: 0,
     });
   }, [selected]);
 
   return (
-    <div className="flex min-w-0 flex-col gap-3 lg:flex-row-reverse lg:gap-3" data-swipe-ignore="true">
-      <div className="relative aspect-square w-full min-w-0 overflow-hidden rounded-2xl border border-border bg-white lg:flex-1 lg:self-start">
+    <div className="flex min-w-0 flex-col gap-3" data-swipe-ignore="true">
+      <div className="relative aspect-square w-full min-w-0 overflow-hidden rounded-2xl bg-white ring-1 ring-zinc-100">
         {current ? (
           <button
             type="button"
@@ -82,8 +81,8 @@ export function PdpGallery({ images, name, badge }: Props) {
               alt={name}
               fill
               priority
-              sizes="(max-width: 768px) 100vw, 55vw"
-              className="object-contain"
+              sizes="(max-width: 1024px) 100vw, 55vw"
+              className="object-contain p-2"
             />
             {lens ? (
               <span
@@ -103,55 +102,34 @@ export function PdpGallery({ images, name, badge }: Props) {
           </div>
         )}
         {badge ? (
-          <span className="pointer-events-none absolute left-3 top-3 rounded bg-accent px-2.5 py-1 text-xs font-semibold text-white">
+          <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-white">
             {badge}
           </span>
-        ) : null}
-        {count > 1 ? (
-          <>
-            <button type="button" onClick={() => step(-1)} className={cn(arrowClass, "left-4")} aria-label="Previous picture">
-              <ChevronLeft className="h-5 w-5" />
-            </button>
-            <button type="button" onClick={() => step(1)} className={cn(arrowClass, "right-4")} aria-label="Next picture">
-              <ChevronRight className="h-5 w-5" />
-            </button>
-          </>
         ) : null}
       </div>
 
       {count > 1 ? (
-        <div className="min-w-0 lg:relative lg:w-20 lg:shrink-0">
-        <div className="flex min-w-0 items-center gap-1 lg:absolute lg:inset-0 lg:flex-col">
-          <button type="button" onClick={() => step(-1)} className="shrink-0 p-1 lg:hidden" aria-label="Previous picture">
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-          <div
-            ref={strip}
-            className="relative flex min-w-0 flex-1 gap-2 overflow-x-auto [scrollbar-width:none] lg:min-h-0 lg:w-full lg:flex-col lg:overflow-y-auto lg:overflow-x-hidden"
-          >
-            {images.map((image, index) => (
-              <button
-                key={`${image}-${index}`}
-                type="button"
-                onClick={() => setSelected(index)}
-                className={cn(
-                  "relative aspect-square w-14 shrink-0 overflow-hidden rounded-xl border bg-white md:w-16 lg:w-full",
-                  selected === index ? "border-accent" : "border-transparent",
-                )}
-                aria-label={`Show picture ${index + 1}`}
-                aria-current={selected === index}
-              >
-                <Image src={image} alt="" fill sizes="80px" className="object-contain p-1" />
-              </button>
-            ))}
-          </div>
-          <button type="button" onClick={() => step(1)} className="shrink-0 p-1 lg:hidden" aria-label="Next picture">
-            <ChevronRight className="h-4 w-4" />
-          </button>
-          <button type="button" onClick={() => step(1)} className="hidden shrink-0 p-1 lg:block" aria-label="Next picture">
-            <ChevronDown className="h-4 w-4" />
-          </button>
-        </div>
+        <div
+          ref={strip}
+          className="flex min-w-0 gap-2 overflow-x-auto p-1 [scrollbar-width:none]"
+        >
+          {images.map((image, index) => (
+            <button
+              key={`${image}-${index}`}
+              type="button"
+              onClick={() => setSelected(index)}
+              className={cn(
+                "relative aspect-square w-16 shrink-0 overflow-hidden rounded-xl bg-white ring-1 transition sm:w-[calc((100%-2rem)/5)]",
+                selected === index
+                  ? "ring-2 ring-accent"
+                  : "ring-zinc-200 hover:ring-zinc-300",
+              )}
+              aria-label={`Show picture ${index + 1}`}
+              aria-current={selected === index}
+            >
+              <Image src={image} alt="" fill sizes="120px" className="object-contain p-1" />
+            </button>
+          ))}
         </div>
       ) : null}
 

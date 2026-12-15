@@ -78,12 +78,12 @@ export function CartItemRow({ item }: CartItemProps) {
         <div>
           {canNavigate ? (
             <Link href={itemHref}>
-              <h4 className="line-clamp-2 break-words text-sm font-medium text-neutral-800 transition-colors hover:text-brand-500">
+              <h4 className="line-clamp-2 break-words text-sm font-semibold text-neutral-800 transition-colors hover:text-brand-500">
                 {productShortName(product)}
               </h4>
             </Link>
           ) : (
-            <h4 className="line-clamp-2 break-words text-sm font-medium text-neutral-800">
+            <h4 className="line-clamp-2 break-words text-sm font-semibold text-neutral-800">
               {productShortName(product)}
             </h4>
           )}

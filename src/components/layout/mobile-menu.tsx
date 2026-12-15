@@ -3,18 +3,20 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Headset, Menu, Minus, Plus, ShieldCheck, User } from "lucide-react";
-import { CategoryArt, type CategoryArtName } from "@/components/common/category-art";
+import type { CategoryArtName } from "@/components/common/category-art";
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { NavigationItem } from "@/components/layout/navigation-item";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { SITE_EMAIL, SITE_PHONE, SITE_WHATSAPP } from "@/constants/site";
 import { TOOCKI_CATEGORIES, categoryHref } from "@/constants/toocki";
+import { useCategoryImages } from "@/hooks/use-category-images";
 import { useMegaMenu } from "@/hooks/use-mega-menu";
 import { megaMenuTargetHref } from "@/lib/mega-menu";
+import { isRenderableImageSrc } from "@/lib/safe-image-src";
 import { useAuthStore } from "@/store/auth.store";
 
-type MenuLink = { id: string; label: string; href: string; art?: CategoryArtName };
+type MenuLink = { id: string; label: string; href: string; art?: CategoryArtName; categorySlug?: string };
 type MenuGroup = { id: string; label: string; links: MenuLink[] };
 
 const toLink = ({ slug, label, art }: (typeof TOOCKI_CATEGORIES)[number]): MenuLink => ({
@@ -22,6 +24,7 @@ const toLink = ({ slug, label, art }: (typeof TOOCKI_CATEGORIES)[number]): MenuL
   label,
   href: categoryHref(slug),
   art,
+  categorySlug: slug,
 });
 
 const DEFAULT_GROUPS: MenuGroup[] = [
@@ -44,6 +47,7 @@ export function MobileMenu() {
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
   const { data: megaMenu } = useMegaMenu();
+  const { bySlug: categoryImages } = useCategoryImages();
   const { isAuthenticated, _ready } = useAuthStore();
 
   // Menu tabs saved in the admin replace the built-in groups.
@@ -52,7 +56,13 @@ export function MobileMenu() {
     label: tab.label,
     links: tab.items.map((item) => {
       const href = megaMenuTargetHref(item.target);
-      return { id: item.id, label: item.label, href, art: TOOCKI_CATEGORIES.find((c) => categoryHref(c.slug) === href)?.art };
+      return {
+        id: item.id,
+        label: item.label,
+        href,
+        art: TOOCKI_CATEGORIES.find((c) => categoryHref(c.slug) === href)?.art,
+        categorySlug: item.target.kind === "category" ? item.target.value : undefined,
+      };
     }),
   }));
   const groups = adminGroups.length > 0 ? adminGroups : DEFAULT_GROUPS;
@@ -94,18 +104,37 @@ export function MobileMenu() {
                   </button>
                   {isOpen ? (
                     <ul className="grid grid-cols-2 gap-x-4 gap-y-5 px-4 pb-5 pt-2">
-                      {group.links.map((link) => (
-                        <li key={link.id}>
-                          <Link href={link.href} onClick={close} className="block text-center no-underline">
-                            {link.art ? (
-                              <span className="flex aspect-[2/1] items-center justify-center overflow-hidden rounded-sm bg-gradient-to-b from-[#ffd84d] to-[#f4c01e]">
-                                <CategoryArt name={link.art} className="h-[115%] object-contain" />
-                              </span>
-                            ) : null}
-                            <span className="mt-2 block text-sm text-ink">{link.label}</span>
-                          </Link>
-                        </li>
-                      ))}
+                      {group.links.map((link) => {
+                        const image = link.categorySlug ? categoryImages[link.categorySlug] : undefined;
+                        const uploaded = isRenderableImageSrc(image?.imageUrl) ? image?.imageUrl.trim() : null;
+                        const imageSrc = uploaded ?? (link.art ? `/art/${link.art}.svg` : null);
+
+                        return (
+                          <li key={link.id}>
+                            <Link
+                              href={link.href}
+                              onClick={close}
+                              className="group flex h-full flex-col items-center rounded-md border border-ink/10 bg-white p-2 pb-3 text-center no-underline transition-colors hover:border-accent"
+                            >
+                              {imageSrc ? (
+                                <span className="flex aspect-square w-full items-center justify-center rounded-sm bg-[#f3f4f6]">
+                                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                                  <img
+                                    src={imageSrc}
+                                    alt={uploaded ? image?.altText?.trim() || link.label : ""}
+                                    className={
+                                      uploaded
+                                        ? "h-full w-full object-contain p-1.5 transition-transform duration-300 group-hover:scale-105"
+                                        : "w-[78%] transition-transform duration-300 group-hover:scale-105"
+                                    }
+                                  />
+                                </span>
+                              ) : null}
+                              <span className="mt-2 block text-xs font-semibold leading-tight text-ink">{link.label}</span>
+                            </Link>
+                          </li>
+                        );
+                      })}
                     </ul>
                   ) : null}
                 </div>

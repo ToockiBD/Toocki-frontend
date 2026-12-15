@@ -21,7 +21,7 @@ export function CollectionBanner({ title, text, art }: { title: string; text: st
   return (
     <div className="flex min-h-[101px] items-center justify-between gap-6 rounded-sm bg-[#f5e9c4] px-5 py-3 lg:min-h-[138px]">
       <div className="min-w-0">
-        <h1 className="text-xl font-semibold! text-ink lg:text-[30px]">{title}</h1>
+        <h1 className="text-3xl font-bold text-ink lg:text-4xl">{title}</h1>
         {/* One short paragraph: cut to two lines on small screens until asked for. */}
         <p ref={textRef} className={cn("mt-1 max-w-3xl text-sm text-ink/75 lg:mt-2", !expanded && "max-lg:line-clamp-2")}>{text}</p>
         {cutOff || expanded ? (
