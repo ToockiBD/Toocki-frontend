@@ -61,7 +61,7 @@ function RecommendationRow({ product }: { product: Product }) {
 
       <div className="min-w-0 flex-1">
         <Link href={productPath(product)}>
-          <h4 className="line-clamp-2 text-sm font-medium text-neutral-800 transition-colors hover:text-brand-500">
+          <h4 className="line-clamp-2 text-sm font-semibold text-neutral-800 transition-colors hover:text-brand-500">
             {productShortName(product)}
           </h4>
         </Link>

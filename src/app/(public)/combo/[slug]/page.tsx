@@ -147,7 +147,7 @@ function ComboDetailContent({ slug }: { slug: string }) {
     if (isNotFound) {
       return (
         <div className="mx-auto max-w-2xl px-6 py-20 text-center">
-          <h1 className="text-3xl font-light tracking-tight text-neutral-800">
+          <h1 className="text-3xl font-bold tracking-tight text-neutral-800">
             Bundle not found
           </h1>
           <p className="mt-3 text-neutral-400">
@@ -167,7 +167,7 @@ function ComboDetailContent({ slug }: { slug: string }) {
 
     return (
       <div className="mx-auto max-w-2xl px-6 py-20 text-center">
-        <h1 className="text-3xl font-light tracking-tight text-neutral-800">
+        <h1 className="text-3xl font-bold tracking-tight text-neutral-800">
           Could not load bundle
         </h1>
         <p className="mt-3 text-neutral-400">
@@ -283,7 +283,7 @@ function ComboDetailContent({ slug }: { slug: string }) {
               <p className="text-xs font-semibold uppercase tracking-[0.24em] text-ink/45">
                 {itemTypeLabel}
               </p>
-              <h1 className="mt-2 max-w-xl text-4xl font-display font-medium leading-[1.05] text-ink sm:text-5xl">
+              <h1 className="mt-2 max-w-xl text-4xl font-display font-bold leading-[1.05] text-ink sm:text-5xl">
                 {displayCombo.name}
               </h1>
               {sizeLabel ? <div className="mt-4 text-sm text-ink/55">{sizeLabel}</div> : null}

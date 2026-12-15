@@ -146,7 +146,7 @@ function AddressesContent() {
         <div className="container mx-auto max-w-5xl px-4 py-8">
             <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl font-light tracking-tight text-neutral-800 sm:text-3xl">
+                    <h1 className="text-2xl font-bold tracking-tight text-neutral-800 sm:text-3xl">
                         Saved Addresses
                     </h1>
                     <p className="mt-1 text-sm text-neutral-400">
@@ -171,7 +171,7 @@ function AddressesContent() {
             {isAdding && (
                 <Card ref={addPanelRef} className="mb-6 scroll-mt-28 border-brand-100">
                     <CardContent className="p-4 sm:p-6">
-                        <h2 className="mb-4 text-lg font-medium text-neutral-800">
+                        <h2 className="mb-4 text-lg font-semibold text-neutral-800">
                             New Address
                         </h2>
                         <AddressForm
@@ -227,7 +227,7 @@ function AddressesContent() {
                                 className="scroll-mt-28 border-brand-200 sm:col-span-2"
                             >
                                 <CardContent className="p-4 sm:p-6">
-                                    <h2 className="mb-4 flex items-center gap-2 text-lg font-medium text-neutral-800">
+                                    <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-neutral-800">
                                         <MapPin className="h-5 w-5 text-brand-500" />
                                         Edit Address
                                     </h2>

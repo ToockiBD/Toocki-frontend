@@ -520,13 +520,16 @@ const main = (): void => {
     // whether the value renders at all, and the marquee and the grid both drop a
     // value it refuses rather than showing a broken mark.
     //
-    // The navbar and the mobile drawer are deliberately NOT in this list:
-    // `Brands` is a plain destination link now (no accordion, no logos) and the
-    // header uses the text-only `BrandLogo`, so neither has a stored URL to
-    // gate. Section H asserts that directly below, which keeps the surface
-    // covered rather than silently untested.
     { label: "brand card", file: BRAND_CARD_FILE },
     { label: "brand marquee", file: BRAND_MARQUEE_FILE },
+    // Admin-uploaded category pictures: homepage Categories tiles, the shop
+    // category circles, the homepage category banners, and the navbar / mobile
+    // drawer "By Product" tiles all gate the stored URL before rendering it.
+    { label: "homepage categories", file: join(SRC, "components", "home", "category-tiles.tsx") },
+    { label: "homepage category banners", file: join(SRC, "components", "home", "category-showcase.tsx") },
+    { label: "shop category circles", file: join(SRC, "components", "shop", "category-circles.tsx") },
+    { label: "navbar mega menu", file: BRAND_NAVBAR_FILE },
+    { label: "mobile drawer", file: BRAND_MOBILE_MENU_FILE },
   ];
 
   for (const { label, file } of IMAGE_SITES) {
@@ -545,29 +548,6 @@ const main = (): void => {
       "this is the shape that threw inside the cart drawer"
     );
   }
-
-  // The drawer used to list every brand with its logo. It now renders the shared
-  // navigation model only — `Brands` is a link to `/brands` and the Shop rows are
-  // text — so there is no stored image to gate and importing the guard would be a
-  // dead import. This assertion keeps the surface honest: if artwork is ever put
-  // back, it fails and the file must return to IMAGE_SITES above.
-  const mobileMenuSource = readSource(BRAND_MOBILE_MENU_FILE);
-  check(
-    "brand mobile drawer: renders no stored image (Brands is a plain link)",
-    !/<img\b/.test(mobileMenuSource) && !STORED_IMAGE_SRC_BINDING.test(mobileMenuSource),
-    "if this changes, the drawer belongs back in IMAGE_SITES"
-  );
-
-  // Same story for the header: the brand dropdown was replaced by the text-only
-  // `BrandLogo`, so navbar.tsx has no stored image URL to gate. Keep the surface
-  // honest — if a server-supplied logo is ever restored, this fails and the file
-  // must return to IMAGE_SITES above.
-  const navbarSource = readSource(BRAND_NAVBAR_FILE);
-  check(
-    "brand navbar: renders no stored image (text-only BrandLogo)",
-    !/<img\b/.test(navbarSource) && !STORED_IMAGE_SRC_BINDING.test(navbarSource),
-    "if this changes, the navbar belongs back in IMAGE_SITES"
-  );
 
   const productImageSource = readSource(PRODUCT_IMAGE_FILE);
   const productImageSrcs = [...productImageSource.matchAll(/src=\{([^}]+)\}/g)].map((match) =>
