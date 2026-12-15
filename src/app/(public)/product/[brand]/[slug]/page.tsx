@@ -445,18 +445,18 @@ export default function ProductPage() {
                   type="button"
                   onClick={() => addToCart()}
                   disabled={!canPurchase}
-                  className="inline-flex h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#1f1f1f] px-4 text-base font-semibold text-white transition-colors hover:bg-black disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-[#1f1f1f] px-4 text-sm font-semibold text-white transition-colors hover:bg-black disabled:cursor-not-allowed disabled:opacity-50 lg:h-[52px] lg:text-base"
                 >
-                  <ShoppingCart className="h-5 w-5" aria-hidden="true" />
+                  <ShoppingCart className="h-[18px] w-[18px] lg:h-5 lg:w-5" aria-hidden="true" />
                   {canPurchase ? buttonLabel : "Out of stock"}
                 </button>
                 {canPurchase ? (
                   <button
                     type="button"
                     onClick={() => addToCart(true)}
-                    className="inline-flex h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 text-base font-semibold text-white transition-colors hover:bg-accent-dark"
+                    className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-accent px-4 text-sm font-semibold text-white transition-colors hover:bg-accent-dark lg:h-[52px] lg:text-base"
                   >
-                    <Zap className="h-5 w-5" aria-hidden="true" />
+                    <Zap className="h-[18px] w-[18px] lg:h-5 lg:w-5" aria-hidden="true" />
                     Buy now
                   </button>
                 ) : null}

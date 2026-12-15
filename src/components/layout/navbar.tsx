@@ -219,7 +219,7 @@ export function Navbar() {
                 </Link>
               )}
             </div>
-            <button type="button" onClick={toggleCart} className={iconClass} aria-label="Cart">
+            <button type="button" onClick={toggleCart} className={cn(iconClass, "hidden md:flex")} aria-label="Cart">
               <ShoppingCart className="h-[22px] w-[22px]" />
               {cartCount > 0 ? <span className={badgeClass}>{cartCount}</span> : null}
             </button>

@@ -71,10 +71,6 @@ function PickCard({
             className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
           />
         ) : null}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-white/10 opacity-70 transition-opacity duration-500 group-hover:opacity-100"
-        />
       </span>
       <span className="flex items-center justify-between gap-3 px-3.5 py-3 sm:px-4">
         <span className="min-w-0">
@@ -103,11 +99,12 @@ function useIsMobile() {
   return isMobile;
 }
 
-/** Phone-only: slow auto-scroll that also lets the visitor swipe/scroll by hand. */
+/** Phone-only: hand-swipeable snap carousel that glides to the next card every few seconds. */
 function MobileTopPicks() {
   const scroller = useRef<HTMLDivElement>(null);
   const paused = useRef(false);
   const resumeTimer = useRef<number | null>(null);
+  const resetTimer = useRef<number | null>(null);
   const loop = [...TOP_PICKS, ...TOP_PICKS];
 
   useEffect(() => {
@@ -115,25 +112,43 @@ function MobileTopPicks() {
     if (!element) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    let frame = 0;
-    let last = performance.now();
-    const tick = (now: number) => {
-      const delta = Math.min(now - last, 80);
-      last = now;
+    const advance = () => {
+      if (paused.current) return;
+      const children = Array.from(element.children) as HTMLElement[];
+      if (children.length === 0) return;
 
-      if (!paused.current) {
-        const half = element.scrollWidth / 2;
-        element.scrollLeft += delta * 0.032;
-        if (half > 0 && element.scrollLeft >= half) {
-          element.scrollLeft -= half;
+      let nearestIndex = 0;
+      let nearestDistance = Number.POSITIVE_INFINITY;
+      children.forEach((child, index) => {
+        const distance = Math.abs(child.offsetLeft - element.scrollLeft);
+        if (distance < nearestDistance) {
+          nearestDistance = distance;
+          nearestIndex = index;
         }
-      }
+      });
 
-      frame = window.requestAnimationFrame(tick);
+      const logicalIndex = nearestIndex % TOP_PICKS.length;
+      if (logicalIndex === TOP_PICKS.length - 1) {
+        const duplicateFirst = children[TOP_PICKS.length];
+        const targetLeft = duplicateFirst ? duplicateFirst.offsetLeft : 0;
+        if (targetLeft > element.scrollLeft) {
+          element.scrollTo({ left: targetLeft, behavior: "smooth" });
+        }
+        if (resetTimer.current) window.clearTimeout(resetTimer.current);
+        resetTimer.current = window.setTimeout(() => {
+          if (scroller.current) scroller.current.scrollLeft = 0;
+        }, 550);
+      } else {
+        const target = children[logicalIndex + 1];
+        if (target) element.scrollTo({ left: target.offsetLeft, behavior: "smooth" });
+      }
     };
 
-    frame = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(frame);
+    const interval = window.setInterval(advance, 3200);
+    return () => {
+      window.clearInterval(interval);
+      if (resetTimer.current) window.clearTimeout(resetTimer.current);
+    };
   }, []);
 
   useEffect(
@@ -152,44 +167,37 @@ function MobileTopPicks() {
     if (resumeTimer.current) window.clearTimeout(resumeTimer.current);
     resumeTimer.current = window.setTimeout(() => {
       paused.current = false;
-    }, 1400);
+    }, 2200);
   };
 
   return (
-    <div className="relative -mx-4 overflow-hidden">
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 z-10 w-7 bg-gradient-to-r from-[#f8f8f8] to-transparent"
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 z-10 w-7 bg-gradient-to-l from-[#f8f8f8] to-transparent"
-      />
-      <div
-        ref={scroller}
-        data-swipe-ignore="true"
-        onTouchStart={pause}
-        onTouchEnd={resume}
-        onPointerDown={pause}
-        onPointerUp={resume}
-        onPointerCancel={resume}
-        onMouseDown={pause}
-        onMouseUp={resume}
-        onMouseLeave={resume}
-        onFocus={pause}
-        onBlur={resume}
-        className="flex overflow-x-auto px-4 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
-        {loop.map((pick, index) => (
-          <div key={`${pick.headline}-${index}`} className="shrink-0 pr-3">
-            <PickCard
-              pick={pick}
-              duplicate={index >= TOP_PICKS.length}
-              className="w-[64vw] max-w-[300px]"
-            />
-          </div>
-        ))}
-      </div>
+    <div
+      ref={scroller}
+      data-swipe-ignore="true"
+      onTouchStart={pause}
+      onTouchEnd={resume}
+      onPointerDown={pause}
+      onPointerUp={resume}
+      onPointerCancel={resume}
+      onMouseDown={pause}
+      onMouseUp={resume}
+      onMouseLeave={resume}
+      onFocus={pause}
+      onBlur={resume}
+      className="flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    >
+      {loop.map((pick, index) => (
+        <div
+          key={`${pick.headline}-${index}`}
+          className="min-w-0 shrink-0 basis-[64vw] max-w-[300px] snap-start"
+        >
+          <PickCard
+            pick={pick}
+            duplicate={index >= TOP_PICKS.length}
+            className="h-full w-full"
+          />
+        </div>
+      ))}
     </div>
   );
 }

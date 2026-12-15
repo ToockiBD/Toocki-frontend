@@ -1,4 +1,4 @@
-/** Homepage flash sale schedule and choices, managed in the admin's Flash Sale page. */
+/** Homepage Exclusive Offers choices, managed in the admin's Exclusive Offers page. */
 export type FlashSaleSettings = {
   enabled: boolean;
   title: string;
