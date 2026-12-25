@@ -41,7 +41,7 @@ export function ExclusiveOffers() {
 
   return (
     <section className="mx-auto max-w-[1440px] px-4 py-8 lg:px-12 lg:py-10" aria-label="Exclusive offers">
-      <div className="mb-4 flex items-center justify-between gap-4 lg:mb-6">
+      <div className="mb-4 flex min-h-14 items-center justify-between gap-3 rounded-[12px] border border-[#e9e9e9] bg-white px-3 py-2.5 shadow-sm sm:mb-5 sm:px-5 sm:py-3.5">
         <h2 className="font-sans text-lg font-semibold leading-7 text-ink md:text-xl">Exclusive Offers</h2>
         <ViewAllLink href="/shop?tab=deals" />
       </div>

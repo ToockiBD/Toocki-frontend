@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Headset, Menu, Minus, Plus, ShieldCheck, User } from "lucide-react";
 import type { CategoryArtName } from "@/components/common/category-art";
 import { BrandLogo } from "@/components/layout/brand-logo";
@@ -43,7 +43,7 @@ const cardClass = "rounded-sm bg-white";
 const rowClass = "flex min-h-14 w-full items-center justify-between px-4 text-left text-base font-semibold text-ink no-underline";
 
 /** Phone drawer: category groups with picture tiles, then support links. */
-export function MobileMenu() {
+export function MobileMenu({ trigger }: { trigger?: (open: () => void) => ReactNode } = {}) {
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
   const { data: megaMenu } = useMegaMenu();
@@ -73,9 +73,11 @@ export function MobileMenu() {
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <Button variant="ghost" size="icon" className="text-ink lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu">
-        <Menu className="h-6 w-6" />
-      </Button>
+      {trigger?.(() => setOpen(true)) ?? (
+        <Button variant="ghost" size="icon" className="text-ink lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu">
+          <Menu className="h-6 w-6" />
+        </Button>
+      )}
 
       <SheetContent
         side="left"
@@ -144,7 +146,7 @@ export function MobileMenu() {
           </div>
 
           <div className="mx-4 mb-4 mt-auto shrink-0">
-            <div className="mt-10 rounded-sm bg-[#fdf3d3] px-5 py-6 text-sm text-ink">
+            <div className="mt-10 rounded-sm bg-surface-cream px-5 py-6 text-sm text-ink">
               <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
                 {SITE_PHONE ? (
                   <a href={`tel:${SITE_PHONE}`} className="flex items-center gap-2 text-ink no-underline"><Headset className="h-5 w-5" />{SITE_PHONE}</a>

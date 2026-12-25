@@ -27,6 +27,7 @@ import {
 } from "@/lib/pre-order";
 import { firstRenderableImageSrc, isRenderableImageSrc } from "@/lib/safe-image-src";
 import { productFullName, productShortName } from "@/lib/product-name";
+import { getCartAddOptions } from "@/lib/cart-add-interaction";
 import { sampleProduct } from "@/lib/sample-product";
 import type { Product, SizeOption } from "@/types/product";
 
@@ -89,7 +90,7 @@ export default function ProductPage() {
   const maxQuantity = Math.max(1, Math.min(availability?.quantityLimit ?? 1, 10));
   const chosenQuantity = Math.min(quantity, maxQuantity);
 
-  const addToCart = (goToCheckout = false) => {
+  const addToCart = (goToCheckout = false, source?: HTMLElement) => {
     if (!product || !canPurchase) return;
 
     if (sample) {
@@ -97,12 +98,15 @@ export default function ProductPage() {
       return;
     }
 
-    addItem({ ...product, price: displayPrice, compareAtPrice, itemType: productItemType }, chosenQuantity);
+    addItem(
+      { ...product, price: displayPrice, compareAtPrice, itemType: productItemType },
+      chosenQuantity,
+      getCartAddOptions(goToCheckout ? undefined : source),
+    );
     if (goToCheckout) {
       router.push("/checkout");
       return;
     }
-    addToast(`${productFullName(product)} added to cart`);
   };
 
   const handleWishlist = async () => {
@@ -443,7 +447,7 @@ export default function ProductPage() {
                 <button
                   ref={buyButton}
                   type="button"
-                  onClick={() => addToCart()}
+                  onClick={(event) => addToCart(false, event.currentTarget)}
                   disabled={!canPurchase}
                   className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-[#1f1f1f] px-4 text-sm font-semibold text-white transition-colors hover:bg-black disabled:cursor-not-allowed disabled:opacity-50 lg:h-[52px] lg:text-base"
                 >
@@ -511,7 +515,7 @@ export default function ProductPage() {
         onSelect={setSelectedSize}
         label={buttonLabel}
         disabled={!canPurchase}
-        onBuy={() => addToCart()}
+        onBuy={(event) => addToCart(false, event.currentTarget)}
       />
     </div>
   );

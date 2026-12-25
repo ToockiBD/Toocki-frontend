@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, ShoppingBag } from "lucide-react";
+import { ArrowLeft, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CartItemRow } from "@/components/cart/cart-item";
 import { CrossSellRecommendations } from "@/components/cart/cross-sell-recommendations";
@@ -34,7 +34,7 @@ export default function CartPage() {
       {items.length === 0 ? (
         <div className="rounded-2xl border border-brand-100 bg-white px-4 py-16 text-center shadow-sm sm:px-6">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-brand-50">
-            <ShoppingBag className="h-8 w-8 text-brand-300" />
+            <ShoppingCart className="h-8 w-8 text-brand-300" />
           </div>
           <h2 className="mt-5 text-xl font-semibold text-neutral-700">
             Your cart is empty

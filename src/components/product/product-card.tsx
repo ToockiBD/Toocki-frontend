@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Heart, ShoppingBag, ShoppingCart, Sparkles } from "lucide-react";
+import { Heart, ShoppingCart, Sparkles } from "lucide-react";
 import { cn, formatPrice } from "@/lib/utils";
 import { useWishlistStore } from "@/store/wishlist.store";
 import { useCartStore } from "@/store/cart.store";
@@ -13,6 +13,7 @@ import { useAuthStore } from "@/store/auth.store";
 import { createImageKitLoader, isImageKitUrl } from "@/lib/imagekit-delivery";
 import { isRenderableImageSrc } from "@/lib/safe-image-src";
 import { getProductAvailability } from "@/lib/pre-order";
+import { getCartAddOptions } from "@/lib/cart-add-interaction";
 import { productShortName } from "@/lib/product-name";
 import { productPath } from "@/lib/product-path";
 import type { Product } from "@/types/product";
@@ -92,15 +93,7 @@ export function ProductCard({ product, onNavigate, combo, compactImage }: Produc
   const isTogglingWishlist = useWishlistStore((s) => s.isToggling === product.id);
   const { isAuthenticated, _ready } = useAuthStore();
   const addItem = useCartStore((s) => s.addItem);
-  const toggleCart = useCartStore((s) => s.toggleCart);
   const itemType = product.itemType ?? (product.category === "combo" ? "combo" : "product");
-  const isInCart = useCartStore((s) =>
-    s.items.some(
-      (item) =>
-        (item.itemId || item.product.id) === product.id &&
-        (item.itemType ?? item.product.itemType ?? (item.product.category === "combo" ? "combo" : "product")) === itemType
-    )
-  );
   const addToast = useToastStore((s) => s.addToast);
 
   const discount = discountPercent(product.price, product.compareAtPrice);
@@ -138,21 +131,16 @@ export function ProductCard({ product, onNavigate, combo, compactImage }: Produc
     }
   };
 
-  const handleAddToCart = (e: React.MouseEvent) => {
+  const handleAddToCart = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
     addItem(
       {
         ...product,
         itemType,
       },
-      1
+      1,
+      getCartAddOptions(e.currentTarget)
     );
-    addToast(`${productShortName(product)} added to cart`, "success");
-  };
-
-  const handleViewCart = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    toggleCart();
   };
 
   /* Combo-specific metadata (only for combo cards) */
@@ -337,30 +325,20 @@ export function ProductCard({ product, onNavigate, combo, compactImage }: Produc
               </span>
             </div>
 
-            {isInCart ? (
-              <button
-                onClick={handleViewCart}
-                className="ml-auto flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-white/25 bg-success px-3 py-2 text-xs font-semibold text-white shadow-[0_5px_14px_-8px_rgba(0,100,0,0.7)] transition-all duration-150 hover:bg-success/90 hover:shadow-card active:scale-95 max-[359px]:px-2 max-[479px]:w-full sm:h-11 sm:px-5 sm:text-sm"
-              >
-                <ShoppingCart className="h-3.5 w-3.5 shrink-0 max-[359px]:h-3 max-[359px]:w-3 sm:h-5 sm:w-5" />
-                <span>View Cart</span>
-              </button>
-            ) : (
-              <button
-                onClick={handleAddToCart}
-                disabled={!availability.isAvailable}
-                className={cn(
-                  "ml-auto flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-xs font-semibold transition-all duration-150 max-[359px]:px-2 max-[479px]:w-full sm:h-11 sm:px-5 sm:text-sm",
-                  !availability.isAvailable
-                    ? "cursor-not-allowed bg-neutral-200 text-neutral-500 shadow-none"
-                    : UI_COLORS.cart +
-                    " border border-white/25 shadow-[0_5px_14px_-8px_rgba(251,111,146,0.65)] hover:shadow-card hover:brightness-[0.98] active:scale-95"
-                )}
-              >
-                <ShoppingBag className="h-3.5 w-3.5 shrink-0 max-[359px]:h-3 max-[359px]:w-3 sm:h-5 sm:w-5" />
-                <span>{availability.ctaLabel}</span>
-              </button>
-            )}
+            <button
+              onClick={handleAddToCart}
+              disabled={!availability.isAvailable}
+              className={cn(
+                "ml-auto flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-xs font-semibold transition-all duration-150 max-[359px]:px-2 max-[479px]:w-full sm:h-11 sm:px-5 sm:text-sm",
+                !availability.isAvailable
+                  ? "cursor-not-allowed bg-neutral-200 text-neutral-500 shadow-none"
+                  : UI_COLORS.cart +
+                  " border border-white/25 shadow-[0_5px_14px_-8px_rgba(251,111,146,0.65)] hover:shadow-card hover:brightness-[0.98] active:scale-95"
+              )}
+            >
+              <ShoppingCart className="h-3.5 w-3.5 shrink-0 max-[359px]:h-3 max-[359px]:w-3 sm:h-5 sm:w-5" />
+              <span>{availability.ctaLabel}</span>
+            </button>
           </div>
         </div>
       </div>
@@ -537,31 +515,20 @@ export function ProductCard({ product, onNavigate, combo, compactImage }: Produc
             </span>
           </div>
 
-          {/* Add to Cart / View Cart */}
-          {isInCart ? (
-            <button
-              onClick={handleViewCart}
-              className="ml-auto flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-white/25 bg-success px-3 py-2 text-xs font-semibold text-white shadow-[0_5px_14px_-8px_rgba(0,100,0,0.7)] transition-all duration-150 hover:bg-success/90 hover:shadow-card active:scale-95 max-[359px]:px-2 max-[479px]:w-full sm:h-11 sm:px-5 sm:text-sm"
-            >
-              <ShoppingCart className="h-3.5 w-3.5 shrink-0 max-[359px]:h-3 max-[359px]:w-3 sm:h-5 sm:w-5" />
-              <span>View Cart</span>
-            </button>
-          ) : (
-            <button
-              onClick={handleAddToCart}
-              disabled={!availability.isAvailable}
-              className={cn(
-                "ml-auto flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-xs font-semibold transition-all duration-150 max-[359px]:px-2 max-[479px]:w-full sm:h-11 sm:px-5 sm:text-sm",
-                !availability.isAvailable
-                  ? "cursor-not-allowed bg-neutral-200 text-neutral-500 shadow-none"
-                  : UI_COLORS.cart +
-                  " border border-white/25 shadow-[0_5px_14px_-8px_rgba(251,111,146,0.65)] hover:shadow-card hover:brightness-[0.98] active:scale-95"
-              )}
-            >
-              <ShoppingBag className="h-3.5 w-3.5 shrink-0 max-[359px]:h-3 max-[359px]:w-3 sm:h-5 sm:w-5" />
-              <span>{availability.ctaLabel}</span>
-            </button>
-          )}
+          <button
+            onClick={handleAddToCart}
+            disabled={!availability.isAvailable}
+            className={cn(
+              "ml-auto flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-xs font-semibold transition-all duration-150 max-[359px]:px-2 max-[479px]:w-full sm:h-11 sm:px-5 sm:text-sm",
+              !availability.isAvailable
+                ? "cursor-not-allowed bg-neutral-200 text-neutral-500 shadow-none"
+                : UI_COLORS.cart +
+                " border border-white/25 shadow-[0_5px_14px_-8px_rgba(251,111,146,0.65)] hover:shadow-card hover:brightness-[0.98] active:scale-95"
+            )}
+          >
+            <ShoppingCart className="h-3.5 w-3.5 shrink-0 max-[359px]:h-3 max-[359px]:w-3 sm:h-5 sm:w-5" />
+            <span>{availability.ctaLabel}</span>
+          </button>
         </div>
       </div>
     </div>

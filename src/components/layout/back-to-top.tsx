@@ -26,7 +26,7 @@ export function BackToTop() {
       onClick={scrollToTop}
       aria-label="Back to the top"
       className={cn(
-        "fixed right-[15px] z-40 flex h-[45px] w-[45px] items-center justify-center rounded-[3px] bg-white text-ink/60 shadow-[0_0_3px_rgba(0,0,0,0.2)] transition-[opacity,visibility] duration-[400ms] hover:text-ink lg:right-10",
+        "fixed right-[15px] z-40 hidden h-[45px] w-[45px] items-center justify-center rounded-[3px] bg-white text-ink/60 shadow-[0_0_3px_rgba(0,0,0,0.2)] transition-[opacity,visibility] duration-[400ms] hover:text-ink md:flex lg:right-10",
         // Sits higher while a product page's buy bar is showing.
         "max-md:[body[data-footer]_&]:invisible bottom-[120px] md:bottom-[55px] [body[data-buy-bar]_&]:bottom-[184px] md:[body[data-buy-bar]_&]:bottom-[76px]",
         !visible && "invisible opacity-0",

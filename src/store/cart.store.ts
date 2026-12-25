@@ -7,6 +7,9 @@ import { getPurchasableQuantityLimit, isPurchasableProduct } from "@/lib/pre-ord
 import type { CartCatalogStatus, CartItem, Product } from "@/types/product";
 
 type CartItemType = "product" | "combo";
+export type AddItemOptions = {
+  openCart?: boolean;
+};
 type CartSyncResult =
   | {
       key: string;
@@ -135,7 +138,7 @@ interface CartState {
   isOpen: boolean;
   isSyncingCatalog: boolean;
   catalogSyncError: string | null;
-  addItem: (product: Product, quantity?: number) => void;
+  addItem: (product: Product, quantity?: number, options?: AddItemOptions) => void;
   removeItem: (itemId: string, itemType?: CartItemType) => void;
   updateQuantity: (itemId: string, quantity: number, itemType?: CartItemType) => void;
   syncItemStock: (itemId: string, stock: number, itemType?: CartItemType) => void;
@@ -157,7 +160,7 @@ export const useCartStore = create<CartState>()(
       isSyncingCatalog: false,
       catalogSyncError: null,
 
-      addItem: (product, quantity = 1) => {
+      addItem: (product, quantity = 1, { openCart = true } = {}) => {
         if (!isPurchasableProduct(product)) {
           return;
         }
@@ -194,7 +197,7 @@ export const useCartStore = create<CartState>()(
 
             return {
               items: nextItems,
-              isOpen: true,
+              isOpen: state.isOpen || openCart,
             };
           }
 
@@ -210,7 +213,7 @@ export const useCartStore = create<CartState>()(
                 catalogMessage: undefined,
               },
             ],
-            isOpen: true,
+            isOpen: state.isOpen || openCart,
           };
         });
       },

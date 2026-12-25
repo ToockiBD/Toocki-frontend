@@ -154,7 +154,7 @@ export function HeroSection() {
     >
       <div>
         <div
-          className="relative aspect-[32/25] overflow-hidden lg:aspect-[27/10]"
+          className="relative mx-[7px] aspect-[1.87] overflow-hidden rounded-[6px] border border-[#dfe5ed] bg-white sm:mx-0 sm:aspect-[32/25] lg:aspect-[27/10]"
           onTouchStart={(event) => {
             touchStart.current = event.touches[0].clientX;
           }}
@@ -212,7 +212,7 @@ export function HeroSection() {
 
           {slides.length > 1 ? (
             <>
-              <div className="absolute bottom-1 left-1/2 z-20 flex -translate-x-1/2 items-center gap-0.5 sm:bottom-2 sm:gap-1">
+              <div className="absolute bottom-1 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5 sm:bottom-2">
                 {slides.map((slide, i) => (
                   <button
                     key={`dot-${slide.id}`}
@@ -222,7 +222,7 @@ export function HeroSection() {
                     aria-current={i === activeIndex ? "true" : undefined}
                   >
                     <span
-                      className={`block h-2.5 rounded-full bg-neutral-400 transition-all duration-300 ${i === activeIndex ? "w-7 opacity-95" : "w-2.5 opacity-50"
+                      className={`block h-1.5 rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.65)] transition-all duration-300 ${i === activeIndex ? "w-5 opacity-100" : "w-1.5 opacity-75"
                         }`}
                     />
                   </button>

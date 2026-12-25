@@ -15,6 +15,7 @@ import { useAuthStore } from "@/store/auth.store";
 import { useWishlistStore } from "@/store/wishlist.store";
 import { useToastStore } from "@/store/toast.store";
 import { cn, formatPrice } from "@/lib/utils";
+import { getCartAddOptions } from "@/lib/cart-add-interaction";
 import type { ComboProduct } from "@/services/combo.service";
 
 function clampQuantity(quantity: number, stock: number) {
@@ -83,7 +84,7 @@ function ComboDetailContent({ slug }: { slug: string }) {
   const isNotFound = statusCode === 404 || statusCode === 400 || !slug;
   const displayCombo: ComboDisplay | null = combo ? { ...combo, itemType: "combo" } : null;
 
-  const handleAddToCart = () => {
+  const handleAddToCart = (source?: HTMLElement) => {
     if (!displayCombo || displayCombo.stock <= 0) {
       return;
     }
@@ -94,9 +95,9 @@ function ComboDetailContent({ slug }: { slug: string }) {
         ...displayCombo,
         itemType: "combo",
       },
-      qty
+      qty,
+      getCartAddOptions(source)
     );
-    addToast(`${displayCombo.name} added to cart`, "success");
   };
 
   const handleWishlist = async () => {
@@ -450,7 +451,7 @@ function ComboDetailContent({ slug }: { slug: string }) {
                 <>
                   <button
                     type="button"
-                    onClick={handleAddToCart}
+                    onClick={(event) => handleAddToCart(event.currentTarget)}
                     disabled={currentStock === 0}
                     className={cn(
                       "flex h-11 flex-1 items-center justify-center gap-2 rounded-full text-sm font-semibold transition-colors",

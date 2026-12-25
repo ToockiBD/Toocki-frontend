@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type RefObject } from "react";
+import { useEffect, useState, type MouseEvent, type RefObject } from "react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 
@@ -17,7 +17,7 @@ interface Props {
   onSelect: (index: number) => void;
   label: string;
   disabled: boolean;
-  onBuy: () => void;
+  onBuy: (event: MouseEvent<HTMLButtonElement>) => void;
 }
 
 export function BuyBar({ anchor, image, name, price, comparePrice, options, selected, onSelect, label, disabled, onBuy }: Props) {
@@ -51,7 +51,7 @@ export function BuyBar({ anchor, image, name, price, comparePrice, options, sele
     <div
       inert={!visible}
       className={cn(
-        "fixed inset-x-0 bottom-[calc(56px+env(safe-area-inset-bottom))] z-40 border-t border-ink/10 bg-white px-3 pt-2 pb-2 md:bottom-0 md:pb-[max(0.5rem,env(safe-area-inset-bottom))] transition-[translate,visibility] duration-200 motion-reduce:transition-none",
+        "fixed inset-x-0 bottom-[calc(88px+env(safe-area-inset-bottom))] z-40 border-t border-ink/10 bg-white px-3 pt-2 pb-2 md:bottom-0 md:pb-[max(0.5rem,env(safe-area-inset-bottom))] transition-[translate,visibility] duration-200 motion-reduce:transition-none",
         visible ? "shadow-[0_-2px_10px_rgba(0,0,0,0.08)]" : "invisible translate-y-full",
       )}
     >

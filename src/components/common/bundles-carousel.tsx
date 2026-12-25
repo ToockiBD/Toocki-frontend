@@ -22,6 +22,7 @@ import { cn, formatPrice } from "@/lib/utils";
 import { useAuthStore } from "@/store/auth.store";
 import { useCartStore } from "@/store/cart.store";
 import { useToastStore } from "@/store/toast.store";
+import { getCartAddOptions } from "@/lib/cart-add-interaction";
 import { useWishlistStore } from "@/store/wishlist.store";
 import type { ComboProduct } from "@/services/combo.service";
 
@@ -127,7 +128,7 @@ function BundleCard({
 }: {
   combo: ComboProduct;
   index: number;
-  onAddToCart: (combo: ComboProduct) => void;
+  onAddToCart: (combo: ComboProduct, source: HTMLElement) => void;
   onOpen: (combo: ComboProduct) => void;
   onWishlist: (combo: ComboProduct) => void;
   isWishlisted: boolean;
@@ -272,7 +273,7 @@ function BundleCard({
             <button
               onClick={(event) => {
                 event.stopPropagation();
-                onAddToCart(combo);
+                onAddToCart(combo, event.currentTarget);
               }}
               disabled={combo.stock <= 0}
               className="inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-full bg-cart px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:bg-cart-dark hover:shadow-card disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-500 sm:px-4"
@@ -393,7 +394,7 @@ export function BundlesCarousel() {
     scroller.scrollTo({ left: targetOffset, behavior: "smooth" });
   };
 
-  const handleAdd = (combo: ComboProduct) => {
+  const handleAdd = (combo: ComboProduct, source: HTMLElement) => {
     if (combo.stock <= 0) {
       return;
     }
@@ -403,9 +404,9 @@ export function BundlesCarousel() {
         ...combo,
         itemType: "combo",
       },
-      1
+      1,
+      getCartAddOptions(source)
     );
-    addToast(`${getComboName(combo)} added to cart`, "success");
   };
 
   const handleOpen = (combo: ComboProduct) => {

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Loader2, ShoppingBag } from "lucide-react";
+import { Loader2, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ProductImage } from "@/components/common/product-image";
 import { useCartRecommendations } from "@/hooks/use-products";
@@ -11,7 +11,6 @@ import { formatPrice } from "@/lib/utils";
 import { productShortName } from "@/lib/product-name";
 import { productPath } from "@/lib/product-path";
 import { useCartStore } from "@/store/cart.store";
-import { useToastStore } from "@/store/toast.store";
 import type { CartItem, Product } from "@/types/product";
 
 function getProductCartIds(items: CartItem[]) {
@@ -30,7 +29,6 @@ function RecommendationRow({ product }: { product: Product }) {
         (item.itemId || item.product.id) === product.id,
     ),
   );
-  const addToast = useToastStore((state) => state.addToast);
   const [isAdding, setIsAdding] = useState(false);
   const availability = getProductAvailability(product);
 
@@ -38,7 +36,6 @@ function RecommendationRow({ product }: { product: Product }) {
     if (isAdding || isInCart || !availability.isAvailable) return;
     setIsAdding(true);
     addItem({ ...product, itemType: "product" }, 1);
-    addToast(`${productShortName(product)} added to cart`, "success");
     window.setTimeout(() => setIsAdding(false), 300);
   }
 
@@ -77,7 +74,7 @@ function RecommendationRow({ product }: { product: Product }) {
         onClick={handleAddToCart}
         disabled={isAdding || isInCart || !availability.isAvailable}
       >
-        {isAdding ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShoppingBag className="h-4 w-4" />}
+        {isAdding ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShoppingCart className="h-4 w-4" />}
         {isAdding ? "Adding" : isInCart ? "Added" : availability.ctaLabel}
       </Button>
     </div>

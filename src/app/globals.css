@@ -62,6 +62,7 @@
   --color-surface: #ffffff;
   --color-surface-warm: #f8f8f8;
   --color-surface-soft: #f1f1f1;
+  --color-surface-cream: #fff1c9;
 
   --color-ink: #161616;
   --color-ink-soft: #555555;
@@ -119,6 +120,9 @@
   --animate-accordion-down: accordion-down 0.2s ease-out;
   --animate-accordion-up: accordion-up 0.2s ease-out;
   --animate-twinkle: twinkle 2.4s ease-in-out infinite;
+  --animate-cart-count-pop: cart-count-pop 0.35s ease-out;
+  --animate-cart-impact: cart-impact 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-support-ripple: support-ripple 2.6s ease-out infinite;
 
   @keyframes accordion-down {
     from {
@@ -152,6 +156,57 @@
       transform: scale(1.25) rotate(45deg);
     }
   }
+
+  @keyframes cart-count-pop {
+    0% {
+      transform: scale(1);
+    }
+
+    45% {
+      transform: scale(1.4);
+    }
+
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes cart-impact {
+    0%,
+    100% {
+      transform: scale(1) rotate(0deg);
+    }
+
+    18% {
+      transform: scale(0.94) rotate(-11deg);
+    }
+
+    36% {
+      transform: scale(1.06) rotate(10deg);
+    }
+
+    56% {
+      transform: scale(0.98) rotate(-6deg);
+    }
+
+    76% {
+      transform: scale(1.02) rotate(3deg);
+    }
+  }
+
+  @keyframes support-ripple {
+    0% {
+      opacity: 0.65;
+      transform: scale(0.82);
+    }
+
+    75%,
+    100% {
+      opacity: 0;
+      transform: scale(1.8);
+    }
+  }
+
 }
 
 @layer base {
@@ -538,10 +593,10 @@
   }
 }
 
-/* Product name inside product / combo cards — semibold like the reference
+/* Product name inside product / combo cards — medium weight like the reference
    product cards, still overridable by weight utilities. */
 .product-card-name {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* Bangla runs. `lang="bn"` on the element that wraps the Bangla text is the

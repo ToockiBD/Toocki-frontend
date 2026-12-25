@@ -9,7 +9,7 @@ import {
   Clock,
   Heart,
   Loader2,
-  ShoppingBag,
+  ShoppingCart,
   Trash2,
   TrendingDown,
   XCircle,
@@ -224,7 +224,7 @@ function WishlistItemCard({ entry }: { entry: WishlistEntry }) {
             {isMoving ? (
               <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
             ) : (
-              <ShoppingBag className="h-4 w-4 shrink-0" />
+              <ShoppingCart className="h-4 w-4 shrink-0" />
             )}
             <span className="truncate">
               {isMoving ? "Moving..." : entry.isAvailable ? "Move to Cart" : "Out of Stock"}
